@@ -21,9 +21,11 @@ vi.mock('@/components/atoms/Dates/Dates', () => ({
   Dates: vi.fn<typeof import('@/components/atoms/Dates/Dates').Dates>(),
 }));
 
+const { company } = mockCV.gigs[0];
 const { role, dates, capacity, bullets } = mockCV.gigs[0].roles[0];
 
 const defaultProps: RoleProps = {
+  company,
   role,
   dates,
   capacity,
@@ -48,6 +50,42 @@ describe('Role', () => {
       expect(
         screen.getByRole('heading', { level: 4, name: role }),
       ).toBeInTheDocument();
+    });
+  });
+
+  /* The ask box on engaging-service links its citations to /cv#<id>, so the
+     id has to land on the element that wraps the whole role. */
+  describe('anchor', () => {
+    it('ids the role by company, title and start month', () => {
+      setup();
+
+      expect(
+        screen.getByRole('heading', { level: 4, name: role }).parentElement,
+      ).toHaveAttribute(
+        'id',
+        'pets-at-home-principal-front-end-engineer-2024-10',
+      );
+    });
+
+    it('gives two roles at one company starting in the same month different ids', () => {
+      const props: Partial<RoleProps> = {
+        company: 'Havas Lynx',
+        dates: ['2012-07-01', '2012-07-01'],
+      };
+
+      setup({ ...props, role: 'Placement Developer' });
+      setup({ ...props, role: 'Junior Front End Developer' });
+
+      expect(
+        screen.getByRole('heading', { level: 4, name: 'Placement Developer' })
+          .parentElement,
+      ).toHaveAttribute('id', 'havas-lynx-placement-developer-2012-07');
+      expect(
+        screen.getByRole('heading', {
+          level: 4,
+          name: 'Junior Front End Developer',
+        }).parentElement,
+      ).toHaveAttribute('id', 'havas-lynx-junior-front-end-developer-2012-07');
     });
   });
 

@@ -45,7 +45,13 @@ const Gig = ({
         <Company {...companyProps} />
       </Suspense>
       {roles.map((role, index) => (
-        <Role key={role.id} {...role} index={index} total={roles.length} />
+        <Role
+          key={role.id}
+          {...role}
+          company={company}
+          index={index}
+          total={roles.length}
+        />
       ))}
     </section>
   );
