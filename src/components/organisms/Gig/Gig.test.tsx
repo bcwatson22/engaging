@@ -98,6 +98,19 @@ describe('Gig', () => {
 
       expect(Role).toHaveBeenCalledTimes(roles.length);
     });
+
+    /* Role builds its anchor from the company, which lives on the gig. */
+    it('passes the company on to each Role', () => {
+      setup();
+
+      roles.forEach((role, index) => {
+        expect(Role).toHaveBeenNthCalledWith(
+          index + 1,
+          expect.objectContaining({ ...role, company }),
+          undefined,
+        );
+      });
+    });
   });
 });
 

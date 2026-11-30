@@ -6,6 +6,7 @@ import {
   SkeletonHeading,
   SkeletonLine,
 } from '@/components/atoms/Skeleton/Skeleton';
+import { formatRoleAnchor } from '@/utils/formatRoleAnchor';
 
 type Role = ID &
   Pick<Position, 'role'> & {
@@ -14,10 +15,11 @@ type Role = ID &
     capacity: string;
   };
 
-type Props = Role & {
-  index: number;
-  total: number;
-};
+type Props = Role &
+  Pick<Position, 'company'> & {
+    index: number;
+    total: number;
+  };
 
 const getLinkClassNames = (
   index: number,
@@ -48,12 +50,21 @@ const RoleSkeleton = () => (
   </div>
 );
 
-const Role = ({ role, dates, capacity, bullets, index, total }: Props) => {
+const Role = ({
+  company,
+  role,
+  dates,
+  capacity,
+  bullets,
+  index,
+  total,
+}: Props) => {
+  const anchor = formatRoleAnchor({ company, role, startDate: dates[0] });
   const hasMultiple = total > 1;
   const linkClassNames = getLinkClassNames(index, total - 1, hasMultiple);
 
   return (
-    <div className={`role${linkClassNames}`}>
+    <div id={anchor} className={`role${linkClassNames}`}>
       <h4
         className={`text-brand-blue dark:text-brand-yellow ${
           hasMultiple ? 'multiple' : ''
