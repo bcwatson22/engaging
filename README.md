@@ -151,9 +151,10 @@ decides it should.
 
 ## Working with agents
 
-Most of the code across these three repos is written with Claude Code, in
-sessions Billy steers and reviews. The setup around it is built on one idea:
-an agent's report that something works is not evidence that it does, so
+Billy built this site by hand. Claude Code came in recently, for the
+maintenance routines and some of the newer work across the three repos, in
+sessions he steers and reviews. The setup around it is built on one idea: an
+agent's report that something works is not evidence that it does, so
 something other than the agent checks.
 
 **Hooks.** Two run in every session, in all three repos:
