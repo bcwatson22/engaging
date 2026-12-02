@@ -11,24 +11,25 @@ To get it running locally, run `pnpm i` (if you don't have the [pnpm](https://pn
 
 ## Performance
 
-[PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.engaging.engineering), 2 November 2026, Lighthouse 13.6.0:
+[PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.engaging.engineering), 2 December 2026, Lighthouse 13.6.0:
 
 | Page                                               | Performance | Accessibility | Best Practices | SEO |
 | -------------------------------------------------- | ----------- | ------------- | -------------- | --- |
-| [Home](https://www.engaging.engineering/) - mobile | 99          | 100           | 100            | 100 |
-| Home - desktop                                     | 100         | 100           | 100            | 100 |
-| [CV](https://www.engaging.engineering/cv) - mobile | 99          | 100           | 100            | 100 |
+| [Home](https://www.engaging.engineering/) - mobile | 99          | 100           | 96             | 100 |
+| Home - desktop                                     | 100         | 100           | 96             | 100 |
+| [CV](https://www.engaging.engineering/cv) - mobile | 100         | 100           | 100            | 100 |
 | CV - desktop                                       | 100         | 100           | 100            | 100 |
 
 Mobile is the number worth quoting: it is an emulated Moto G Power on throttled
 4G, the harder of the two tests. Largest Contentful Paint is still the only
-metric not at full marks there - 2.3s on Home, 1.8s on the CV - with everything
-else passing comfortably (CLS 0 on both, Total Blocking Time around 40ms on
+metric not at full marks there - 2.1s on Home, 1.8s on the CV - with everything
+else passing comfortably (CLS 0 on both, Total Blocking Time around 25ms on
 Home and 30ms on the CV).
 
-Only the Lighthouse version is a confirmed change since the last table. Home's
-99 and 2.3s moved no further than its own runs varied by this time, so they are
-not claimed as an improvement.
+Best Practices on Home, mobile and desktop, moved from 100 to 96 and is the
+confirmed change this month - a console error logged on every run - while Home
+mobile's Total Blocking Time and the CV mobile performance score also shifted
+but no further than their own runs varied, so neither is claimed.
 
 Each figure is the median of three runs, taken after one discarded warm-up run
 per page. A single run moves by a point or two either way, which is wide enough
