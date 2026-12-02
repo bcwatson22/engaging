@@ -149,6 +149,69 @@ Versions are pinned exactly, and `.npmrc` sets `save-exact` so `pnpm add` keeps
 it that way. A version only moves when one of these routines, or a person,
 decides it should.
 
+## Working with agents
+
+Billy built this site by hand. Claude Code came in recently, for the
+maintenance routines and some of the newer work across the three repos, in
+sessions he steers and reviews. The setup around it is built on one idea: an
+agent's report that something works is not evidence that it does, so
+something other than the agent checks.
+
+**Hooks.** Two run in every session, in all three repos:
+
+- After every edit, the file just touched is lint-fixed and formatted. An error
+  the linter cannot fix goes straight back to the agent, rather than surfacing
+  minutes later as a failed build.
+- Before the agent may finish, the repo's full verify runs - lint, format,
+  types, every test at 100% coverage, and the build - if anything changed since
+  the last green run. A failure sends the agent back to fix it once; a second
+  failure is shown to the person instead of looping. The worker's version
+  mirrors its CI job step for step, apart from the vulnerability check, which
+  fetches a fresh database each run and reports nothing a code change could
+  fix.
+
+**Skills.** Three, shared by the repos:
+
+- `commit` writes messages in the house style: a subject that states what is
+  now true, and a prose body explaining the problem and the reasoning, because
+  the squashed history is often the only record of why.
+- `unit-test` writes tests that read like their neighbours - a `setup` helper,
+  queries by role, an axe check on components - and reaches 100% coverage
+  without ignore comments.
+- `contract-change` plans a change to the shapes no type checker spans: the
+  stream payload, the content hash both languages must agree on byte for byte,
+  and the HTTP endpoints between the three repos. It makes the consumer deploy
+  first.
+
+A skill is only worth keeping if it changes the output, so each has an eval
+that runs the same task with and without it, three times each. The commit
+message scored 1.00 with the skill and 0.71 without; the component test scored
+1.00 with it and between 0 and 0.29 without.
+
+**Instructions.** Each repo has a `CLAUDE.md` with its commands and the rules
+that are not obvious from the code, and one above the three holds the table of
+contracts between them, with the order to deploy a change to one. They are kept
+out of the public repos.
+
+**Permissions.** Sessions are connected to the running system - Vercel, Fly,
+Upstash and GitHub - so a failed render can be traced through deploy, queue and
+worker logs without anyone pasting them in. Reading is allowed. Anything that
+changes infrastructure is denied or asks first, and merging, deploying,
+triggering workflows and touching secrets are denied outright: an agent can
+investigate production but not change it.
+
+**Evals.** Wherever an agent makes a judgement unattended, that judgement is
+scored against recorded cases, many of them real past failures:
+
+- the PageSpeed and dependency routines, and the agent that investigates a
+  fallen PageSpeed score, under `evals/` here (see [Maintenance](#maintenance));
+- the skills above;
+- the retrieval behind the site's "Ask about my work" box, in
+  [engaging-service](https://github.com/bcwatson22/engaging-service).
+
+The pattern across all of it is the same one the dependency guard taught: a
+rule in a prompt is a request, and a check after the agent is the rule.
+
 ## Stack
 
 ### Next
