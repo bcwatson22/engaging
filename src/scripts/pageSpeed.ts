@@ -1,4 +1,4 @@
-import { writeFile } from 'fs/promises';
+import { appendFile, readFile, writeFile } from 'fs/promises';
 
 import { measure, phaseOrder } from '../utils/pageSpeed.ts';
 import type {
@@ -9,6 +9,7 @@ import type {
   MainThread,
   Visual,
 } from '../utils/pageSpeed.ts';
+import { baselineOf, regressionsOf } from '../utils/pageSpeedRegressions.ts';
 
 /* Entry point for the monthly routine in .github/workflows/pageSpeed.yml. The
    measuring lives in utils, where it is tested; this only reads the
@@ -20,9 +21,26 @@ const siteUrl = process.env.SITE_URL ?? 'https://www.engaging.engineering';
 const out = process.env.PAGESPEED_OUT ?? 'pageSpeed.json';
 const indent = 2;
 
-const report = await measure(siteUrl, process.env.PAGESPEED_API_KEY);
+const measured = await measure(siteUrl, process.env.PAGESPEED_API_KEY);
+
+/* Compared with the README as it stands on the commit being measured, which
+   is the figure a visitor reads. Written into the report so the agent that
+   investigates reads the same list this printed. */
+const regressions = regressionsOf(
+  measured.measurements,
+  baselineOf(await readFile('README.md', 'utf8')),
+);
+const report = { ...measured, regressions };
 
 await writeFile(out, `${JSON.stringify(report, null, indent)}\n`);
+
+/* The workflow starts the investigating job on this, rather than on anything
+   a model wrote. */
+if (process.env.GITHUB_OUTPUT)
+  await appendFile(
+    process.env.GITHUB_OUTPUT,
+    `regressed=${regressions.length > 0}\n`,
+  );
 
 console.log(
   `Lighthouse ${report.lighthouseVersion}, ${report.sittings} sittings of ` +
@@ -178,6 +196,12 @@ const shortfall = (found: Shortfall[]): string =>
         `\n    ${category} lost ${id} in ${failed} run(s): ${flagged.slice(0, 200)}`,
     )
     .join('');
+
+for (const { page, strategy, category, was, sittings, best } of regressions)
+  console.log(
+    `REGRESSED ${page} - ${strategy} ${category}: ${was} in the README, ` +
+      `${sittings.join('/')} now, best run ${best}`,
+  );
 
 const missing = (why: string | undefined): string =>
   why ? `\n    LCP phases: not reported. The audit held: ${why}` : '';

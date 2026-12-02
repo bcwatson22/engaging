@@ -1,0 +1,24 @@
+{
+  "lighthouseVersion": "13.6.0",
+  "measuredAt": "2027-02-01T06:27:41.512Z",
+  "regressions": [
+    {
+      "page": "Home",
+      "strategy": "mobile",
+      "category": "performance",
+      "was": 99,
+      "sittings": [93, 92],
+      "best": 94,
+      "shortfalls": []
+    },
+    {
+      "page": "CV",
+      "strategy": "mobile",
+      "category": "performance",
+      "was": 99,
+      "sittings": [94, 94],
+      "best": 95,
+      "shortfalls": []
+    }
+  ]
+}

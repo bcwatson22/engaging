@@ -1,0 +1,40 @@
+{
+  "lighthouseVersion": "13.6.0",
+  "measuredAt": "2026-12-02T01:09:18.200Z",
+  "regressions": [
+    {
+      "page": "Home",
+      "strategy": "mobile",
+      "category": "best-practices",
+      "was": 100,
+      "sittings": [96, 96],
+      "best": 96,
+      "shortfalls": [
+        {
+          "category": "best-practices",
+          "id": "errors-in-console",
+          "title": "Browser errors were logged to the console",
+          "sample": "[{\"sourceLocation\":{\"column\":59123,\"url\":\"https://www.engaging.engineering/_next/static/immutable/chunks/0w-5z8weut2xm.js\",\"urlProvider\":\"network\",\"line\":0,\"type\":\"source-location\"},\"source\":\"exception\",\"description\":\"Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\\n  ",
+          "runs": 6
+        }
+      ]
+    },
+    {
+      "page": "Home",
+      "strategy": "desktop",
+      "category": "best-practices",
+      "was": 100,
+      "sittings": [96, 96],
+      "best": 96,
+      "shortfalls": [
+        {
+          "category": "best-practices",
+          "id": "errors-in-console",
+          "title": "Browser errors were logged to the console",
+          "sample": "[{\"sourceLocation\":{\"line\":0,\"type\":\"source-location\",\"column\":59123,\"url\":\"https://www.engaging.engineering/_next/static/immutable/chunks/0w-5z8weut2xm.js\",\"urlProvider\":\"network\"},\"description\":\"Error: Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\\n    at r1 (https://www.",
+          "runs": 6
+        }
+      ]
+    }
+  ]
+}
