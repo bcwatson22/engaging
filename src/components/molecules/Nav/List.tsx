@@ -11,11 +11,22 @@ type Props = {
   expand: boolean;
 };
 
+/* When Vercel regenerates the home page in the background, Next renders the
+   root route as /index, so usePathname reads /index on the server and / in
+   the browser. The regenerated HTML marked no link current, the browser
+   marked Home current, and React threw a hydration error (#418) on every
+   load until the next deploy replaced the page - which cost Best Practices
+   four points whenever PageSpeed caught a regenerated copy. */
+const regeneratedHome = '/index';
+
 const isCurrent = (pathname: string | null, target: string): boolean => {
   if (!pathname) return false;
-  if (target === '/') return pathname === '/';
 
-  return pathname === target || pathname.startsWith(`${target}/`);
+  const path = pathname === regeneratedHome ? '/' : pathname;
+
+  if (target === '/') return path === '/';
+
+  return path === target || path.startsWith(`${target}/`);
 };
 
 const getDirection = (
