@@ -8,6 +8,14 @@ describe('isCurrent', () => {
     expect(setup('/', '/')).toBe(true);
   });
 
+  it('matches home on a regenerated home page', () => {
+    expect(setup('/index', '/')).toBe(true);
+  });
+
+  it("doesn't match another route on a regenerated home page", () => {
+    expect(setup('/index', '/cv')).toBe(false);
+  });
+
   it("doesn't match home anywhere else", () => {
     expect(setup('/contact', '/')).toBe(false);
   });
