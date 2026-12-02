@@ -1,0 +1,133 @@
+name: PageSpeed regression
+
+# The monthly PageSpeed run publishes what it measured, falls included. When a
+# score has fallen more than two points in every counted run, that is usually
+# the site doing something wrong, and this goes looking for why: Claude
+# reproduces the failing audit on the live site, compares it with this commit,
+# and opens a PR that fixes the cause - or explains why there is nothing here
+# to fix.
+#
+# Whether to start is arithmetic, decided by src/utils/pageSpeedRegressions.ts
+# in the measuring job. No model decides that a fall is worth chasing.
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: >-
+          The PageSpeed run whose report to investigate, by its run ID. Its
+          pageSpeed-report artifact must still exist (they are kept 90 days).
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+  # To download the report from the run that measured it.
+  actions: read
+
+concurrency:
+  group: pageSpeedRegression
+  cancel-in-progress: false
+
+jobs:
+  investigate:
+    runs-on: ubuntu-latest
+    # A production build, a few Lighthouse runs against the live site and a
+    # local server, the fix and a full verify.
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The history is part of the evidence: what landed since the
+          # README's table was dated.
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Called from the PageSpeed workflow, github.run_id is that run, so the
+      # report is the one just measured. Dispatched, it is the run named.
+      - name: Fetch the report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.run || github.run_id }}
+        run: gh run download "$RUN" --name pageSpeed-report
+
+      # A dispatched run can name a report with nothing in it to chase, and
+      # a report from before the regressions list existed has no list at all.
+      - name: Check there is a regression
+        id: check
+        run: |
+          count=$(jq '.regressions // [] | length' pageSpeed.json)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if ! jq -e 'has("regressions")' pageSpeed.json > /dev/null; then
+            echo "That report was measured before regressions were recorded, so there is no list to investigate." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$count" = 0 ]; then
+            echo "That report has no score more than two points below the README in every run, so there is nothing to investigate." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - if: ${{ steps.check.outputs.count != '0' }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          settings: '{"attribution":{"commit":"","pr":""}}'
+          # curl and Lighthouse reach the live site and the local server; jq
+          # reads a Lighthouse report too large to read whole. This value is
+          # a block scalar, so a # line inside it would be an argument.
+          claude_args: |
+            --model claude-sonnet-5
+            --max-turns 80
+            --allowedTools "Read,Edit,Write,Grep,Glob,Bash(git:*),Bash(pnpm:*),Bash(node:*),Bash(curl:*),Bash(jq:*),Bash(gh pr list:*),Bash(gh pr view:*),Bash(gh pr create:*),Bash(gh pr edit:*),WebFetch"
+          # The rules live in .github/prompts/pageSpeedRegression.md, so this
+          # run and the eval suite that scores the same judgement read one
+          # file.
+          prompt: |
+            Read .github/prompts/pageSpeedRegression.md and follow it exactly.
+            It holds the whole task: how to reproduce the fall, how to find
+            its cause, what you may and may not change, and when to open no
+            PR.
+
+            The report is pageSpeed.json in the working directory. Write your
+            own report to ${{ runner.temp }}/report.md.
+
+            If the rules file is missing or unreadable, stop and say so. Do
+            not infer the rules from this prompt.
+
+      # Same as the PageSpeed workflow: the transcript can hold the job's
+      # token, and artifacts on a public repository are readable by anyone
+      # signed in.
+      - name: Scrub the agent's log
+        if: ${{ always() && steps.check.outputs.count != '0' }}
+        run: |
+          log="$RUNNER_TEMP/claude-execution-output.json"
+          if [ -f "$log" ]; then
+            sed -E -i 's/x-access-token:[^@"]+@/x-access-token:***@/g; s/gh[opsu]_[A-Za-z0-9._-]{20,}/***/g' "$log"
+          fi
+
+      - name: Keep the agent's log
+        if: ${{ always() && steps.check.outputs.count != '0' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: pageSpeedRegression-agent-log
+          path: ${{ runner.temp }}/claude-execution-output.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Publish the report
+        if: ${{ always() && steps.check.outputs.count != '0' }}
+        run: |
+          if [ -s "$RUNNER_TEMP/report.md" ]; then
+            cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No report was written. Read the job log, and treat a missing" >> "$GITHUB_STEP_SUMMARY"
+            echo "report as a bug in this workflow rather than a quiet success." >> "$GITHUB_STEP_SUMMARY"
+          fi

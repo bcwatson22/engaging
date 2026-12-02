@@ -82,6 +82,13 @@ SEO moved, name the audit behind it from there in the report and any PR
 body, and say whether it failed in every run (the page) or only some (the
 test machine). Don't guess at a cause the report doesn't show.
 
+`regressions` lists each score more than two points below the README in
+every counted run. Each one starts a separate agent that looks for the cause
+and opens its own PR to fix it. When the list is not empty, say in the report
+and any PR body that an investigation was started for those scores. Publish
+the figures as usual: your table records what was measured, and the fix is
+that other agent's job, not yours.
+
 ## The quiet band
 
 Used at two of the three gates below, so it is worth stating once. Two numbers

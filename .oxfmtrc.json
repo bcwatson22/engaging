@@ -8,6 +8,7 @@
     "evals/dependencies/**/prompt.md",
     "evals/dependencyMajor/**/prompt.md",
     "evals/pagespeed/**/prompt.md",
+    "evals/pageSpeedRegression/**/prompt.md",
     "evals/results/**",
     "src/data/snapshot/**",
     "src/tests/coverage/**"

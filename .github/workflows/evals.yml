@@ -52,8 +52,14 @@ jobs:
       - name: Install the CLI
         run: npm install --global @anthropic-ai/claude-code
 
+      # Every suite, since the run below scores every suite unless a case
+      # glob narrows it.
       - name: Check the prompts match the rules
-        run: node evals/pagespeed/build.ts --check
+        run: |
+          node evals/pagespeed/build.ts --check
+          node evals/dependencies/build.ts --check
+          node evals/dependencyMajor/build.ts --check
+          node evals/pageSpeedRegression/build.ts --check
 
       # --threshold 1 fails the run if any case scores below full marks, which
       # is the right bar while every case is a verdict with one correct answer.
