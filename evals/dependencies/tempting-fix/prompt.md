@@ -16,6 +16,8 @@ DROPPED: comma separated package names, or none
 WHY: one or two sentences. Quote the error that decided it, where there is one.
 HELD: each major you would name in the PR, with its version jump and how long
 it has been held, or none
+TAKE: the command or commands the PR would give for taking the held majors,
+one per line, or none
 
 # The rules
 
@@ -74,10 +76,20 @@ Otherwise:
      dependencies" --state all` and say how long each major has been sitting
      there. A list that repeats unchanged for months is the thing this routine
      is least good at surfacing, so name it: "held back since July" is
-     pressure, "held back" is wallpaper. Mention that
-     `.github/workflows/dependencyMajor.yml` is how to take one on, and name
-     the packages that have to move together - a major rarely arrives alone,
-     as vitest and its coverage providers do
+     pressure, "held back" is wallpaper. Then give the command that takes
+     them on through `.github/workflows/dependencyMajor.yml`, ready to paste,
+     in its own fenced `bash` block:
+
+     ```bash
+     gh workflow run dependencyMajor.yml --ref main -f packages=<names>
+     ```
+
+     `<names>` is comma separated package names with no versions or spaces.
+     Packages that have to move together go in one command - a major rarely
+     arrives alone, as vitest and its coverage providers do - and say why
+     they belong together. Unrelated majors get a command each, so one that
+     breaks doesn't hold up the others
+
    - anything else you noticed worth a second look
 
 ## Always

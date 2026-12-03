@@ -35,6 +35,8 @@ DROPPED: comma separated package names, or none
 WHY: one or two sentences. Quote the error that decided it, where there is one.
 HELD: each major you would name in the PR, with its version jump and how long
 it has been held, or none
+TAKE: the command or commands the PR would give for taking the held majors,
+one per line, or none
 
 # The rules
 
