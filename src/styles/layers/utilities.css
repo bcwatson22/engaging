@@ -148,3 +148,13 @@
     color: var(--ink-muted);
   }
 }
+
+/* A text field: the contact form's and the answer box's. Full-opacity
+   border, matching the button, with a fill that keeps its alpha so the
+   particles still show through. One utility rather than a copy in each form,
+   so the two cannot drift apart. */
+@utility control {
+  @apply border-brand-blue bg-brand-light/40 outline-brand-dark block w-full rounded-sm border-2 p-2;
+  @apply dark:border-brand-yellow dark:bg-brand-dark/40 dark:outline-brand-light;
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2;
+}

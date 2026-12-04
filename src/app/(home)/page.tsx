@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import { Particles } from '@/components/atoms/Particles/Particles';
 import { Transition } from '@/components/atoms/Transition/Transition';
+import { Ask } from '@/components/organisms/Ask/Ask';
 import { Mugshot } from '@/components/organisms/Mugshot/Mugshot';
 import { appleWebApp, metadata, viewport } from '@/constants/metadata';
 import { getStartupImages } from '@/constants/startupImages';
@@ -63,6 +64,10 @@ const HomePage = async () => {
           <Particles />
         </Suspense>
       </main>
+      {/* Beside main rather than in it: the home page pins everything inside
+          main to its always-dark treatment, and the panel follows the
+          visitor's own scheme, as the contact page does. */}
+      <Ask isDialog />
     </Transition>
   );
 };

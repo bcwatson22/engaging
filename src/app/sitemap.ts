@@ -20,6 +20,12 @@ const sitemap = (): MetadataRoute.Sitemap => [
     priority: 0.8,
   },
   {
+    url: `${domainName}/ask`,
+    lastModified,
+    changeFrequency,
+    priority: 0.5,
+  },
+  {
     url: `${domainName}/contact`,
     lastModified,
     changeFrequency,

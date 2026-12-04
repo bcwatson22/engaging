@@ -20,6 +20,11 @@ const Reveal = ({ labelledBy, controls, children }: Props) => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return;
 
+      /* Escape inside the answer box closes the box, which the browser does
+         by itself. Dismissing the portrait as well would be a second thing
+         nobody asked for, and would leave it shut on the way back. */
+      if ((event.target as Element).closest('dialog[open]')) return;
+
       setOpen(false);
       setDismissed(true);
 

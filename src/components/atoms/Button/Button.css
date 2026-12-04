@@ -78,9 +78,11 @@
       0 100%;
   }
 
-  /* Sized to the text beside it, matching the icon links elsewhere. */
+  /* Sized to the text beside it, matching the icon links elsewhere. Never
+     squeezed: a label long enough to wrap would otherwise take its width from
+     the icon. */
   & .vector {
-    @apply relative size-5 translate-none;
+    @apply relative size-5 shrink-0 translate-none;
   }
 
   /* The hover and focus fill is a background image, which forced colours
