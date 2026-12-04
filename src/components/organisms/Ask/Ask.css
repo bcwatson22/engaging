@@ -1,0 +1,207 @@
+/* The page behind a modal doesn't scroll. A modal dialog already makes it
+   inert, but the scrollbar still moves it, which reads as the dialog being
+   less modal than it is. */
+html:has(.ask-dialog[open]) {
+  overflow: hidden;
+}
+
+@utility ask-dialog {
+  /* The contact form's accent trio, for the same reasons it declares them:
+     the outlines, the status colours and the button's wipe all key off them,
+     and --reset doubles as the panel's own background. */
+  --accent: var(--brand-blue);
+  --accent-text: var(--brand-light);
+  --reset: var(--brand-light);
+
+  @media (prefers-color-scheme: dark) {
+    --accent: var(--brand-yellow);
+    --accent-text: var(--brand-dark);
+    --reset: var(--brand-dark);
+  }
+
+  /* A centred panel, and a full-height sheet on a phone, where a floating
+     card leaves too little room for the answer. The height cap comes first,
+     so the phone's override after it wins. */
+  max-height: min(85dvh, 48rem);
+
+  @apply text-brand-dark dark:text-brand-light m-auto w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl p-0;
+  @apply max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none;
+  background: var(--reset);
+  border: 2px solid var(--accent);
+
+  /* In and out, by CSS alone. allow-discrete lets display and the top layer
+     wait for the fade to finish on the way out; @starting-style is where it
+     fades in from. The same shape as the site's other entrances: a short
+     rise and fade, with no scaling past the point of reading as a jump. */
+  opacity: 0;
+  translate: 0 1rem;
+  transition:
+    opacity 200ms ease-out,
+    translate 200ms ease-out,
+    overlay 200ms ease-out allow-discrete,
+    display 200ms ease-out allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    translate: 0 0;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 200ms ease-out,
+      backdrop-filter 200ms ease-out,
+      overlay 200ms ease-out allow-discrete,
+      display 200ms ease-out allow-discrete;
+  }
+
+  &[open]::backdrop {
+    background: rgb(0 0 0 / 0.6);
+    backdrop-filter: blur(4px);
+
+    @starting-style {
+      background: rgb(0 0 0 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+
+  @apply motion-off:transition-none motion-off:translate-none;
+
+  &::backdrop {
+    @apply motion-off:transition-none;
+  }
+}
+
+@utility ask-inline {
+  --accent: var(--brand-blue);
+  --accent-text: var(--brand-light);
+  --reset: var(--brand-light);
+
+  @media (prefers-color-scheme: dark) {
+    --accent: var(--brand-yellow);
+    --accent-text: var(--brand-dark);
+    --reset: var(--brand-dark);
+  }
+
+  /* Above the particle canvas, as the contact form is. */
+  @apply relative z-10 mx-auto w-full max-w-2xl pb-8;
+
+  /* The contact form's pane: the page colour at 70%, blurred at the edges,
+     so particles drifting behind fade rather than vanish at a line. */
+  &::before {
+    content: '';
+
+    @apply pointer-events-none absolute -inset-4 -z-10 rounded-2xl;
+
+    background: color-mix(in oklab, var(--reset) 70%, transparent);
+    filter: blur(12px);
+  }
+}
+
+@utility ask-panel {
+  @apply flex flex-col gap-6 p-6 max-sm:p-4;
+
+  & header {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  & .ask-form {
+    @apply flex flex-col gap-3;
+  }
+
+  & textarea {
+    @apply control resize-y;
+  }
+
+  & .ask-form > .button {
+    @apply self-start;
+  }
+
+  & .ask-form h3 {
+    @apply mt-3 text-base font-medium;
+  }
+
+  /* The examples are buttons, styled as every other button. Full width and
+     left-aligned, because a question reads from its start. */
+  & .examples {
+    @apply flex flex-col gap-2;
+
+    & .button {
+      @apply w-full text-start;
+    }
+  }
+
+  & .answer > div {
+    @apply flex flex-col gap-3;
+  }
+
+  /* As the contact form's status does: a collapsed row is still a flex item
+     with a gap either side, so before anything is asked it would double the
+     space above the privacy note. Pulling back one gap's worth, transitioned
+     by the reveal utility alongside the height, cancels it. */
+  & .answer[data-shown='false'] {
+    margin-block-start: calc(var(--spacing) * -6);
+  }
+
+  /* Focused after each submit, so a screen reader starts at the answer. The
+     ring shows only for keyboard focus, as everywhere else. */
+  & .answer h3 {
+    @apply text-lg font-bold;
+
+    &:focus-visible {
+      @apply outline-2 outline-offset-2;
+
+      outline-color: var(--accent);
+    }
+
+    &:focus:not(:focus-visible) {
+      @apply outline-none;
+    }
+  }
+
+  & .answer h4 {
+    @apply text-base font-medium;
+  }
+
+  & .thinking {
+    @apply flex flex-col gap-2 py-1;
+  }
+
+  & .prose {
+    @apply flex flex-col gap-3;
+
+    & ul {
+      @apply flex list-disc flex-col gap-1 pl-5;
+    }
+
+    & code {
+      @apply rounded-sm px-1 text-[0.9em];
+
+      background: color-mix(in oklab, var(--accent) 15%, transparent);
+    }
+  }
+
+  & .sources {
+    @apply flex flex-col gap-1;
+  }
+
+  & .outcome {
+    @apply outcome-summary;
+  }
+
+  & .privacy {
+    @apply text-sm;
+
+    color: var(--ink-muted);
+  }
+
+  & .fallbacks ul {
+    @apply xs:flex-row flex flex-col gap-x-8 gap-y-1;
+  }
+}

@@ -77,11 +77,13 @@
 @import '../components/molecules/Details/Details.css';
 @import '../components/molecules/Header/Header.css';
 @import '../components/molecules/Nav/Nav.css';
+@import '../components/molecules/Prompt/Prompt.css';
 @import '../components/molecules/Qualification/Qualification.css';
 @import '../components/molecules/Reference/Reference.css';
 @import '../components/molecules/Role/Role.css';
 @import '../components/molecules/Technology/Technology.css';
 
+@import '../components/organisms/Ask/Ask.css';
 @import '../components/organisms/Contact/Contact.css';
 @import '../components/organisms/Gig/Gig.css';
 @import '../components/organisms/Motes/Motes.css';
@@ -118,7 +120,11 @@
    the orbit back to its start. Every loop belongs in this list — skeletons
    included, since the error page keeps its pulsing placeholder orbit
    indefinitely rather than while loading. Transitions and scroll effects are
-   stopped where they are declared, with the motion-off variant. */
+   stopped where they are declared, with the motion-off variant.
+
+   The ask prompt's typed examples are left out on purpose. Paused in place,
+   they would freeze half-way through a word; Prompt.css drops the animation
+   with motion-off instead, so the first question shows in full. */
 :root[data-motion='paused'] {
   & .technologies,
   & .technologies li div,

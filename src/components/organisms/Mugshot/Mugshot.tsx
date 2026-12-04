@@ -2,6 +2,7 @@ import Image from 'next/image';
 
 import type { Link } from '@/components/atoms/Link/Link';
 import { Details } from '@/components/molecules/Details/Details';
+import { Prompt } from '@/components/molecules/Prompt/Prompt';
 import { Technology } from '@/components/molecules/Technology/Technology';
 import { mugshotDimensions } from '@/constants/dimensions';
 
@@ -49,6 +50,7 @@ const Mugshot = ({
         {links && <Details links={links} />}
       </div>
     </Reveal>
+    <Prompt />
     <Technologies>
       {technologies.map((technology) => (
         <li key={technology.id}>

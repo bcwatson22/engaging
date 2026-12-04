@@ -54,6 +54,14 @@ describe('Mugshot', () => {
     await expect(container).toHaveNoViolations();
   });
 
+  it('offers the answer box', () => {
+    setup();
+
+    expect(
+      screen.getByRole('button', { name: 'Ask about my work' }),
+    ).toHaveAttribute('aria-haspopup', 'dialog');
+  });
+
   it('renders a section', () => {
     setup();
 

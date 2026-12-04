@@ -1,0 +1,117 @@
+/* Each example takes a fifth of the cycle: typed out a character at a time,
+   held, then faded so the next can start. steps() is set per keyframe so only
+   the typing ticks; the fade stays smooth. */
+@keyframes prompt-type {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+    animation-timing-function: steps(var(--chars), end);
+  }
+
+  8% {
+    clip-path: inset(0 0 0 0);
+    animation-timing-function: linear;
+  }
+
+  18% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+
+  20%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+@utility prompt {
+  /* Five examples, six seconds each. */
+  --slot: 6s;
+  --cycle: calc(var(--slot) * 5);
+
+  @apply relative z-20 mx-auto mt-6 flex w-full max-w-80 cursor-pointer rounded-full;
+  @apply print:hidden;
+
+  /* The About badge's pill: the same height, ring, tint and blur, so the two
+     read as one family with the nav's pills. Wider, and with its text
+     left-aligned, so it reads as a field to type into. */
+  & .prompt-field {
+    @apply flex h-11 w-full items-center gap-2 rounded-full bg-black/60 pr-4 pl-2.5 text-start text-base text-white inset-ring inset-ring-white/20 backdrop-blur-sm;
+    @apply motion-off:transition-none transition-[background-color,box-shadow] duration-300;
+  }
+
+  /* Not the shared `vector` utility, which is absolutely positioned against
+     an icon link's padding: here the icon sits in the pill's flex row. */
+  & .mark {
+    @apply size-6 shrink-0;
+  }
+
+  &:hover .prompt-field,
+  &:focus-visible .prompt-field {
+    @apply bg-black/75 inset-ring-white/40;
+  }
+
+  /* On the pill rather than the button's own box, which is the same shape
+     but would be clipped by nothing and so sits a pixel proud of it. */
+  &:focus-visible {
+    @apply outline-none;
+
+    & .prompt-field {
+      @apply outline-2 outline-offset-2 outline-white;
+    }
+  }
+
+  & .typed {
+    @apply grid min-w-0 grow;
+  }
+
+  /* Stacked in one cell, so the pill is as tall as one line whichever is
+     showing. The first rests in full and the rest are hidden: that is what a
+     splash screen captures, what shows with motion off, and what shows in the
+     three seconds before typing starts.
+
+     The delay is longer than the worker's SettleDelay (two seconds, in
+     engaging-worker's internal/render/startup.go), which captures the home
+     page as PWA splash screens with no reduced-motion emulation. Typing any
+     sooner and every capture freezes it mid-word. */
+  & .typed > span {
+    @apply truncate;
+
+    grid-area: 1 / 1;
+    opacity: 0;
+    /* No fill mode, so during its delay each shows its resting style rather
+       than the first keyframe: the first question in full, the rest hidden. */
+    animation: prompt-type var(--cycle) infinite;
+    animation-delay: calc(3s + var(--i) * var(--slot));
+
+    /* Stopped, not paused: see the paused list in globals.css. A loop paused
+       in place would leave a half-typed question showing; dropped instead,
+       the first question shows in full until motion is allowed again. */
+    @apply motion-off:animate-none;
+
+    &:first-child {
+      opacity: 1;
+    }
+  }
+
+  /* Still while the pointer or focus is on it, so it isn't moving under the
+     pointer. */
+  &:hover .typed > span,
+  &:focus-visible .typed > span {
+    animation-play-state: paused;
+  }
+
+  /* The tint and ring are backgrounds and shadows, which forced colours
+     drops. A border keeps the field's edge visible. */
+  @media (forced-colors: active) {
+    & .prompt-field {
+      border: 1px solid CanvasText;
+    }
+
+    &:hover .prompt-field,
+    &:focus-visible .prompt-field {
+      border-color: Highlight;
+    }
+  }
+}

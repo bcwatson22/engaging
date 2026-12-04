@@ -3,6 +3,7 @@ import type { Mock } from 'vitest';
 
 import { Particles } from '@/components/atoms/Particles/Particles';
 import { Mugshot } from '@/components/organisms/Mugshot/Mugshot';
+import { dialogId } from '@/constants/ask';
 import { getStartupImages } from '@/constants/startupImages';
 import { getData } from '@/data/functions/getData';
 import { mockHome } from '@/data/mock/home';
@@ -93,6 +94,17 @@ describe('HomePage', () => {
       { mugshot, technologies },
       undefined,
     );
+  });
+
+  /* Outside main, so it follows the visitor's colour scheme rather than the
+     home page's, which is always dark. */
+  it('renders the answer box beside main, not in it', async () => {
+    await setup();
+
+    const dialog = screen.getByRole('dialog', { hidden: true });
+
+    expect(dialog).toHaveAttribute('id', dialogId);
+    expect(screen.getByRole('main')).not.toContainElement(dialog);
   });
 
   it('renders a Particles component', async () => {

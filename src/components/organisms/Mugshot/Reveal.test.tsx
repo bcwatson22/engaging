@@ -100,6 +100,30 @@ describe('Reveal', () => {
       );
     });
 
+    /* The answer box closes itself on Escape. Dismissing the portrait too
+       would be a second effect of one key press. */
+    it('stays open when Escape is pressed inside an open dialog', async () => {
+      const { user } = setup({
+        children: (
+          <>
+            {defaultProps.children}
+            <dialog open aria-label="Ask about my work">
+              <button type="button">Inside the dialog</button>
+            </dialog>
+          </>
+        ),
+      });
+
+      await user.click(screen.getByRole('button', { name: /about me/ }));
+      screen.getByRole('button', { name: 'Inside the dialog' }).focus();
+      await user.keyboard('{Escape}');
+
+      expect(screen.getByRole('button', { name: /about me/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+    });
+
     it('stays open on any other key', async () => {
       const { user } = setup();
 
