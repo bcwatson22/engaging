@@ -74,8 +74,8 @@ on your machine and inside your extensions.
 
 ## Maintenance
 
-Two routines run monthly in GitHub Actions, and both open a pull request rather
-than changing anything themselves. Each splits the work the same way: a script
+Two AI routines run monthly in GitHub Actions, and both open a pull request
+rather than changing anything themselves. Each splits the work the same way: a script
 does what can be decided - measuring, taking a median, reading version numbers -
 and Claude does the part that needs judgement, then explains it in the PR.
 
@@ -111,6 +111,16 @@ within a single sitting, and the very next sitting disagreed with its
 predecessor by eight points while being internally consistent to within one.
 Hence two sittings: the only disagreement worth trusting is between
 measurements taken far enough apart to be separate questions.
+
+**A fallen score** goes further. A script lists any score more than two points
+below the table in every run of both sittings, which is further than a single
+run varies, and that list starts `.github/workflows/pageSpeedRegression.yml`.
+The agent there reproduces the failing audit on the live site and against a
+local production build, finds the cause, and opens a PR to fix it - or explains
+why there is nothing in the repo to fix. It may change application code, but
+not silence the symptom, and not touch the table, the measurement or its own
+rules. December's fall, a regenerated home page rendered at `/index`, is the
+case it was built from.
 
 **Dependencies** (`.github/workflows/dependencies.yml`, the 2nd) raises every
 patch and minor version, runs `pnpm verify`, and opens a PR if it passes. If it
@@ -151,9 +161,12 @@ decides it should.
 
 ## Working with agents
 
-Billy built this site by hand. Claude Code came in recently, for the
-maintenance routines and some of the newer work across the three repos, in
-sessions he steers and reviews. The setup around it is built on one idea: an
+Billy built this site by hand. AI came in recently, through Claude Code. It
+runs the monthly routines under [Maintenance](#maintenance): updating
+dependencies, measuring PageSpeed, and sending a fallen score to an agent that
+finds and fixes the cause. Each opens a pull request he reviews, and eval suites
+score their judgement. Beyond those, it has helped with some of the newer work
+across the three repos, in sessions he steers and reviews. The setup around it is built on one idea: an
 agent's report that something works is not evidence that it does, so
 something other than the agent checks.
 
@@ -209,8 +222,11 @@ scored against recorded cases, many of them real past failures:
 - the retrieval behind the site's "Ask about my work" box, in
   [engaging-service](https://github.com/bcwatson22/engaging-service).
 
-The pattern across all of it is the same one the dependency guard taught: a
-rule in a prompt is a request, and a check after the agent is the rule.
+The pattern across all of it is the same one the dependency guard taught. The
+dependency routine is told it may only edit `package.json` and the lockfile,
+but what holds it to that is a step after it: a branch that changes any other
+file, or the scripts in `package.json`, is closed and the run fails. A rule in a
+prompt is a request, and a check after the agent is the rule.
 
 ## Stack
 
