@@ -199,12 +199,29 @@ html:has(.ask-dialog[open]) {
     @apply flex flex-col gap-3;
   }
 
-  & textarea {
-    @apply control resize-y;
+  /* At one line the field and the button are the same height: the field's
+     padding and border add up to the button's. */
+  & .query {
+    @apply flex gap-3;
   }
 
-  & .ask-form > .button {
-    @apply self-start;
+  /* One line to start with, since most questions fit in one. Where the
+     browser can size a field to its content, it grows as a longer question
+     wraps, up to a few lines and then scrolls; elsewhere it can be dragged
+     taller instead. */
+  & textarea {
+    @apply control min-w-0 flex-1 resize-y;
+
+    @supports (field-sizing: content) {
+      @apply field-sizing-content max-h-40 resize-none;
+    }
+  }
+
+  /* At the bottom, so as the field grows the button stays beside the line
+     being typed, as in a chat box. Set on the button itself, since the
+     Button atom aligns itself to the start. */
+  & .query > .button {
+    @apply shrink-0 self-end;
   }
 
   & .ask-form h3 {
@@ -276,16 +293,14 @@ html:has(.ask-dialog[open]) {
   }
 
   & .outcome {
-    @apply outcome-summary;
+    @apply outcome-summary outcome-sentence;
   }
 
-  & .privacy {
+  /* The how-it-works detail and the privacy note: there to be read, but
+     quieter than the question and the answer. */
+  & .fine-print {
     @apply text-sm;
 
     color: var(--ink-muted);
-  }
-
-  & .fallbacks ul {
-    @apply xs:flex-row flex flex-col gap-x-8 gap-y-1;
   }
 }

@@ -55,7 +55,7 @@ const packageLinks: Link[] = [
   {
     target: 'https://github.com/bcwatson22/motes',
     text: 'Docs',
-    icon: 'Lightbulb',
+    icon: 'Book',
   },
 ];
 

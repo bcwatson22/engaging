@@ -1,6 +1,7 @@
 import {
   ArrowPathIcon,
   ArrowDownTrayIcon,
+  BookOpenIcon,
   CheckIcon,
   ClipboardDocumentIcon,
   CubeIcon,
@@ -17,7 +18,6 @@ import {
   PauseIcon,
   PaperAirplaneIcon,
   PlayIcon,
-  QuestionMarkCircleIcon,
   RocketLaunchIcon,
   SparklesIcon,
   UserIcon,
@@ -27,6 +27,7 @@ import {
 import { ForwardRefExoticComponent, SVGProps } from 'react';
 
 const iconOptions = [
+  'Book',
   'Check',
   'CheckCircle',
   'Copy',
@@ -42,7 +43,6 @@ const iconOptions = [
   'Profile',
   'Pencil',
   'Play',
-  'Question',
   'Repo',
   'Retry',
   'Search',
@@ -65,6 +65,7 @@ const iconMap: Record<
   Icon,
   ForwardRefExoticComponent<Omit<SVGProps<SVGSVGElement>, 'ref'>>
 > = {
+  Book: BookOpenIcon,
   Check: CheckIcon,
   CheckCircle: CheckCircleIcon,
   Copy: ClipboardDocumentIcon,
@@ -80,7 +81,6 @@ const iconMap: Record<
   Profile: IdentificationIcon,
   Pencil: PencilSquareIcon,
   Play: PlayIcon,
-  Question: QuestionMarkCircleIcon,
   Repo: RocketLaunchIcon,
   Retry: ArrowPathIcon,
   Search: MagnifyingGlassIcon,

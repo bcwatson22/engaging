@@ -38,7 +38,7 @@ const Field = ({ id }: Props) => {
     <textarea
       {...form.register(questionField)}
       id={id}
-      rows={2}
+      rows={1}
       minLength={minQuestion}
       maxLength={maxQuestion}
       autoComplete="off"

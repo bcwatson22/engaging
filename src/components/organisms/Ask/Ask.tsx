@@ -1,5 +1,6 @@
 import { Button } from '@/components/atoms/Button/Button';
-import { Link } from '@/components/atoms/Link/Link';
+import type { Link } from '@/components/atoms/Link/Link';
+import { Nav } from '@/components/molecules/Nav/Nav';
 import { examples, questionField } from '@/constants/ask';
 
 import { Dialog } from './Dialog';
@@ -17,7 +18,7 @@ const builtWith: Link = {
   id: 'ask-built-with',
   target: 'https://github.com/bcwatson22/engaging-service#ask-about-my-work',
   text: `How it's built`,
-  icon: 'Repo',
+  icon: 'Book',
   newTab: true,
 };
 
@@ -25,6 +26,11 @@ const fallbacks: Link[] = [
   { id: 'ask-cv', target: '/cv', text: 'CV', icon: 'Profile' },
   { id: 'ask-contact', target: '/contact', text: 'Get in touch', icon: 'Send' },
 ];
+
+/* Every way on from the box in one row, as the motes page and the portrait
+   give theirs: how the box works, then the CV and the contact page for a
+   question it couldn't answer. */
+const links: Link[] = [builtWith, ...fallbacks];
 
 type Ids = {
   heading: string;
@@ -58,30 +64,37 @@ const Panel = ({ isDialog, ids }: PanelProps) => (
     <div className="intro">
       <p>
         This feature uses retrieval-augmented generation (RAG) to answer
-        questions about Engaging Engineering&apos;s work. A vector search
-        matches your question against Billy&apos;s CV, the READMEs of this
-        site&apos;s three repos and their pull requests. Claude then answers
-        from only what was found, with a link to each source, and says so when
-        the answer isn&apos;t there. An eval suite checks that its answers stay
-        faithful to their sources, both to hold their quality and as an extra
-        guardrail.
+        questions about Engaging Engineering&apos;s work.
       </p>
-      <Link link={builtWith} />
+      {/* How it works, set smaller: there for whoever wants it, without
+          standing between a visitor and the field. */}
+      <p className="fine-print">
+        Its answers are tested by an eval suite, which checks they stay faithful
+        to their sources, both to hold their quality and as an extra guardrail.
+        Behind each one, a vector search matches your question against
+        Billy&apos;s CV, the READMEs of this site&apos;s three repos and their
+        pull requests, and Claude answers from only what was found, with a link
+        to each source, saying so when the answer isn&apos;t there.
+      </p>
     </div>
 
     <Form>
       <label htmlFor={ids.field}>Your question</label>
-      <Field id={ids.field} />
-      <Button icon="Send" type="submit">
-        Ask
-      </Button>
+      {/* The button beside the field, as in a search box, so a question
+          and its send read as one thing. */}
+      <div className="query">
+        <Field id={ids.field} />
+        <Button icon="Send" type="submit">
+          Ask
+        </Button>
+      </div>
 
       <h3 id={ids.examples}>Or try one of these</h3>
       <ul aria-labelledby={ids.examples} className="examples">
         {examples.map((example) => (
           <li key={example}>
             <Button
-              icon="Question"
+              icon="Lightbulb"
               type="submit"
               name={questionField}
               value={example}
@@ -95,21 +108,13 @@ const Panel = ({ isDialog, ids }: PanelProps) => (
 
     <Loader isEager={!isDialog} />
 
-    <p className="privacy">
+    <p className="fine-print">
       To find an answer, your question is sent to Upstash Vector, a vector
       database whose embedding model is OpenAI&apos;s, and to Anthropic to write
       it. It isn&apos;t stored here.
     </p>
 
-    <nav aria-label="Elsewhere on the site" className="fallbacks">
-      <ul>
-        {fallbacks.map((link) => (
-          <li key={link!.id}>
-            <Link link={link} />
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Nav links={links} label="Elsewhere" />
   </div>
 );
 
@@ -143,5 +148,5 @@ const Ask = ({ isDialog = false }: Props) => {
   );
 };
 
-export { Ask, builtWith, fallbacks };
+export { Ask, builtWith, links };
 export type { Props as AskProps };

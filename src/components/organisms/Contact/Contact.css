@@ -141,7 +141,7 @@
      sentence, and a colour that says how it went. The row itself still
      collapses, so this only describes what is inside it. */
   & .status > span {
-    @apply outcome-summary;
+    @apply outcome-summary outcome-sentence;
   }
 
   & .status[data-shown='false'] {

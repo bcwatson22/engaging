@@ -175,14 +175,6 @@ describe('Ask', () => {
     expect(screen.getByText(/retrieval-augmented generation/)).toBeVisible();
   });
 
-  it('links to how it is built, in a new tab', () => {
-    setup();
-
-    expect(
-      screen.getByRole('link', { name: /How it's built/ }),
-    ).toHaveAttribute('href', builtWith!.target);
-  });
-
   it('says where questions go and that they are not stored', () => {
     setup();
 
@@ -190,15 +182,26 @@ describe('Ask', () => {
   });
 
   it.each([
+    ['how it is built', /How it's built/, builtWith!.target],
     ['the CV', /^CV$/, '/cv'],
     ['the contact page', /Get in touch/, '/contact'],
   ])('offers a way on to %s', (_, name, href) => {
     setup();
 
     expect(
-      within(
-        screen.getByRole('navigation', { name: 'Elsewhere on the site' }),
-      ).getByRole('link', { name }),
+      within(screen.getByRole('navigation', { name: 'Elsewhere' })).getByRole(
+        'link',
+        { name },
+      ),
     ).toHaveAttribute('href', href);
+  });
+
+  /* The service's README is on GitHub, away from the site. */
+  it('opens how it is built in a new tab', () => {
+    setup();
+
+    expect(
+      screen.getByRole('link', { name: /How it's built/ }),
+    ).toHaveAttribute('target', '_blank');
   });
 });

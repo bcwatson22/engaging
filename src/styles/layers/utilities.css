@@ -149,6 +149,20 @@
   }
 }
 
+/* An outcome that is one sentence beside its icon, as the contact form and
+   the answer box give. The summary's row wraps so the status page's url,
+   message and time can each drop to a line of their own, but a sentence too
+   long to sit beside its icon would drop as a whole, leaving the icon alone
+   on the line above. Here the sentence stays beside it and wraps inside, and
+   the icon sits on its first line rather than centred between them. */
+@utility outcome-sentence {
+  @apply flex-nowrap;
+
+  & .mark {
+    @apply mt-0.5 self-start;
+  }
+}
+
 /* A text field: the contact form's and the answer box's. Full-opacity
    border, matching the button, with a fill that keeps its alpha so the
    particles still show through. One utility rather than a copy in each form,
