@@ -25,8 +25,8 @@ const service = 'https://engaging-service.fly.dev';
    production build, so the wider grant stops at the dev server. */
 const scriptEval =
   process.env.NODE_ENV === 'development'
-    ? "'unsafe-eval'"
-    : "'wasm-unsafe-eval'";
+    ? `'unsafe-eval'`
+    : `'wasm-unsafe-eval'`;
 
 /* The dev server is plain HTTP, so upgrading its requests only works where the
    browser treats the host as secure, which means localhost. On a phone

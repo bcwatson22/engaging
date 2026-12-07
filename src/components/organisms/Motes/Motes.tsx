@@ -80,7 +80,7 @@ type Line = { key: string; text: string; shown: boolean };
 
 const linesFor = (color: string, values: Values): Line[] =>
   [
-    { key: 'import', text: "import { createField } from '@bcwatson22/motes';" },
+    { key: 'import', text: `import { createField } from '@bcwatson22/motes';` },
     { key: 'blank', text: '' },
     { key: 'open', text: 'const field = await createField(canvas, {' },
     { key: 'color', text: `  color: '${color}',` },

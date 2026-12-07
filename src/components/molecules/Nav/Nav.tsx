@@ -53,9 +53,7 @@ const Nav = ({ links = siteLinks, label = 'Site', className }: Props) => {
   return (
     <nav
       aria-label={label}
-      className={[isSite ? 'site-nav' : 'nav', 'print:hidden', className]
-        .filter(Boolean)
-        .join(' ')}
+      className={`${isSite ? 'site-nav' : 'nav'} print:hidden${className ? ` ${className}` : ''}`}
     >
       <List links={links} expand={isSite} />
     </nav>

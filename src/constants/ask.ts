@@ -11,8 +11,8 @@ const examples = [
   'How big are the teams Billy has led?',
   'What did Billy do at Pets at Home?',
   'How does Billy put guardrails on AI coding agents?',
-  "What's Billy's main tech stack?",
-  "How does this site's CV PDF get rendered?",
+  `What's Billy's main tech stack?`,
+  `How does this site's CV PDF get rendered?`,
 ] as const;
 
 /* The service's own limits on a question, trimmed. Kept in step by hand, as

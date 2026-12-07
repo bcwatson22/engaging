@@ -67,13 +67,11 @@ const readEvents = async function* (
   let ended = false;
 
   try {
-    for (;;) {
-      const { done, value } = await reader.read();
+    let read = await reader.read();
 
-      if (done) break;
-
+    while (!read.done) {
       buffer += decoder
-        .decode(value, { stream: true })
+        .decode(read.value, { stream: true })
         .replaceAll('\r\n', '\n');
 
       let boundary = buffer.indexOf('\n\n');
@@ -94,6 +92,8 @@ const readEvents = async function* (
           return;
         }
       }
+
+      read = await reader.read();
     }
   } catch {
     /* Thrown by the read when the signal aborts, or when the connection

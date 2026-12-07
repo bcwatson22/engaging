@@ -16,7 +16,7 @@ const Button = ({
 }: Props) => (
   <button
     type={type}
-    className={['button', className].filter(Boolean).join(' ')}
+    className={`button${className ? ` ${className}` : ''}`}
     {...rest}
   >
     <Icon icon={icon} className="vector" />

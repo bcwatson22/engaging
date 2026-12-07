@@ -18,7 +18,7 @@ const Toggle = ({ className }: Props) => {
   return (
     <button
       type="button"
-      className={['link icon toggle', className].filter(Boolean).join(' ')}
+      className={`link icon toggle${className ? ` ${className}` : ''}`}
       data-running={labels.running}
       data-paused={labels.paused}
       onClick={toggle}
