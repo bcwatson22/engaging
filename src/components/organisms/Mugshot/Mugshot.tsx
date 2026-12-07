@@ -48,9 +48,9 @@ const Mugshot = ({
         <h2 id={sectionId}>{heading}</h2>
         <p>{description}</p>
         {links && <Details links={links} />}
+        <Prompt />
       </div>
     </Reveal>
-    <Prompt />
     <Technologies>
       {technologies.map((technology) => (
         <li key={technology.id}>

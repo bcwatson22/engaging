@@ -1,17 +1,26 @@
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { dialogId, examples, messages, questionField } from '@/constants/ask';
+import { examples, messages, questionField } from '@/constants/ask';
 import { sendAsk } from '@/data/functions/sendAsk';
 
-import { Ask, type AskProps } from './Ask';
+import { Ask, type AskProps, builtWith } from './Ask';
+import { Box } from './Box';
 
 vi.mock('@/data/functions/sendAsk', () => ({
   sendAsk: vi.fn<typeof import('@/data/functions/sendAsk').sendAsk>(),
 }));
 
-const setup = (props?: Partial<AskProps>) => ({
-  ...render(<Ask {...props} />),
+type Options = {
+  question?: string;
+};
+
+const setup = ({ question }: Options = {}, props?: Partial<AskProps>) => ({
+  ...render(
+    <Box question={question}>
+      <Ask {...props} />
+    </Box>,
+  ),
   user: userEvent.setup(),
 });
 
@@ -78,11 +87,13 @@ describe('Ask', () => {
   describe('in a box', () => {
     const open = (): void =>
       act(() =>
-        (document.getElementById(dialogId) as HTMLDialogElement).showModal(),
+        (
+          screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement
+        ).showModal(),
       );
 
     it('has no detectable WCAG A or AA violations', async () => {
-      const { container } = setup({ isDialog: true });
+      const { container } = setup({}, { isDialog: true });
 
       open();
 
@@ -90,7 +101,7 @@ describe('Ask', () => {
     });
 
     it('is a dialog named for the box', () => {
-      setup({ isDialog: true });
+      setup({}, { isDialog: true });
 
       open();
 
@@ -99,9 +110,20 @@ describe('Ask', () => {
       ).toBeVisible();
     });
 
+    /* Light dismiss with no script, where the browser has it; Dialog covers
+       the rest. */
+    it('closes on a click outside it', () => {
+      setup({}, { isDialog: true });
+
+      expect(screen.getByRole('dialog', { hidden: true })).toHaveAttribute(
+        'closedby',
+        'any',
+      );
+    });
+
     /* method="dialog" is what closes it with no script. */
     it('closes from a button of its own', () => {
-      setup({ isDialog: true });
+      setup({}, { isDialog: true });
 
       open();
 
@@ -145,6 +167,22 @@ describe('Ask', () => {
     },
   );
 
+  /* Written for whoever is weighing up hiring Billy as much as for whoever
+     is asking: what the box is, and how it stays honest. */
+  it('says what the box is and how it works', () => {
+    setup();
+
+    expect(screen.getByText(/retrieval-augmented generation/)).toBeVisible();
+  });
+
+  it('links to how it is built, in a new tab', () => {
+    setup();
+
+    expect(
+      screen.getByRole('link', { name: /How it's built/ }),
+    ).toHaveAttribute('href', builtWith!.target);
+  });
+
   it('says where questions go and that they are not stored', () => {
     setup();
 
@@ -152,7 +190,7 @@ describe('Ask', () => {
   });
 
   it.each([
-    ['the CV', /The CV/, '/cv'],
+    ['the CV', /^CV$/, '/cv'],
     ['the contact page', /Get in touch/, '/contact'],
   ])('offers a way on to %s', (_, name, href) => {
     setup();

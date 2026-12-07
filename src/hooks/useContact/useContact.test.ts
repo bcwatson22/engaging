@@ -7,11 +7,13 @@ import {
   minMessage,
   patternMessage,
   rejectedMessage,
+  type Field,
   type Values,
 } from '@/constants/contact';
 import { sendContact, type Result } from '@/data/functions/sendContact';
+import type { Control } from '@/hooks/useForm/useForm';
 
-import { useContact, type Control } from './useContact';
+import { useContact } from './useContact';
 
 vi.mock('@/data/functions/sendContact', () => ({
   sendContact:
@@ -28,11 +30,14 @@ const filled: Values = {
   message: 'I would like to talk to you about a role.',
 };
 
-/* The hook validates through a real form — checkValidity, namedItem, focusing
-   controls — so the test supplies one carrying the same constraints the
-   component renders. Building it here rather than rendering the component
-   keeps this a test of the hook and not of its markup. */
-const buildForm = (): HTMLFormElement => {
+/* The hook validates through real controls, reading their validity and
+   focusing them, so the test supplies a form carrying the same constraints
+   the component renders. Building it here rather than rendering the
+   component keeps this a test of the hook and not of its markup. */
+const buildForm = (): {
+  form: HTMLFormElement;
+  controls: Record<Field, Control>;
+} => {
   const form = document.createElement('form');
   form.noValidate = true;
 
@@ -59,7 +64,7 @@ const buildForm = (): HTMLFormElement => {
   form.append(name, email, message, honeypot);
   document.body.append(form);
 
-  return form;
+  return { form, controls: { name, email, message } };
 };
 
 const setup = (options?: Partial<SetupOptions>) => {
@@ -71,36 +76,40 @@ const setup = (options?: Partial<SetupOptions>) => {
   vi.mocked(sendContact).mockResolvedValue(setupOptions.result);
 
   const rendered = renderHook(() => useContact());
-  const form = buildForm();
+  const { form, controls } = buildForm();
+  const fields: Field[] = ['name', 'email', 'message'];
 
-  rendered.result.current.formRef.current = form;
+  /* Handed to the hook through the refs they register with, as the
+     component's controls are. */
+  act(() => {
+    for (const field of fields)
+      rendered.result.current.register(field).ref(controls[field]);
+  });
 
-  const control = (field: string): Control =>
-    form.elements.namedItem(field) as Control;
+  const control = (field: Field): Control => controls[field];
 
   /* Mirrors what a controlled input does: the DOM value changes, then the
      hook is told. Keeps the hook's state and the form's validity in step,
      which is the pairing the component achieves by binding them. */
-  const type = (field: string, value: string) => {
+  const type = (field: Field, value: string) => {
     const target = control(field);
     target.value = value;
 
     act(() =>
-      rendered.result.current.onChange({
+      rendered.result.current.register(field).onChange({
         target,
       } as ChangeEvent<Control>),
     );
   };
 
-  const blur = (field: string) =>
+  const blur = (field: Field) =>
     act(() =>
-      rendered.result.current.onBlur({
+      rendered.result.current.check(field).onBlur({
         target: control(field),
       } as FocusEvent<Control>),
     );
 
-  const complete = () =>
-    Object.entries(filled).forEach(([field, value]) => type(field, value));
+  const complete = () => fields.forEach((field) => type(field, filled[field]));
 
   const submit = async () =>
     await act(async () => {

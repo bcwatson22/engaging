@@ -2,22 +2,17 @@
 
 import { type RefObject, useEffect, useRef, useState } from 'react';
 
+import { useBox } from '@/components/organisms/Ask/Box';
 import {
   citationHosts,
   citationRepoPrefix,
   maxQuestion,
   minQuestion,
   type Outcome,
-  questionField,
 } from '@/constants/ask';
 import { sendAsk } from '@/data/functions/sendAsk';
 
 type Citation = { title: string; url: string };
-
-type Params = {
-  formId: string;
-  dialogId?: string;
-};
 
 type Return = {
   outcome: Outcome;
@@ -43,10 +38,12 @@ const isAllowed = (url: string): boolean => {
 };
 
 /* The form is rendered on the server, so it works with no JS at all: it is a
-   GET to /ask. This hook takes it over once the island has loaded, rather
-   than the island rendering a form of its own, so nothing on the page moves
-   when the script arrives. */
-const useAsk = ({ formId, dialogId }: Params): Return => {
+   GET to /ask. This hook takes its submits over once the island has loaded,
+   by handing the Box something to send them to, rather than the island
+   rendering a form of its own, so nothing on the page moves when the script
+   arrives. */
+const useAsk = (): Return => {
+  const { sendRef } = useBox();
   const [outcome, setOutcome] = useState<Outcome>('idle');
   const [question, setQuestion] = useState<string>('');
   const [text, setText] = useState<string>('');
@@ -54,16 +51,15 @@ const useAsk = ({ formId, dialogId }: Params): Return => {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   /* One conversation slot: asking again aborts whatever is still streaming,
-     so two answers never interleave and only one is being paid for. */
+     so two answers never interleave and only one is being paid for.
+
+     Closing the box does not: one click outside it is enough to close it, and
+     an answer already started costs no more to finish than to throw away. It
+     carries on out of sight and is there, finished, when the box reopens.
+     Only leaving the page stops it. */
   const controllerRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const form = document.getElementById(formId) as HTMLFormElement;
-    const dialog = dialogId ? document.getElementById(dialogId) : null;
-    /* By element rather than by name: the example buttons share the field's
-       name, so namedItem would hand back a list of all of them. */
-    const field = form.querySelector('textarea') as HTMLTextAreaElement;
-
     const stop = (): void => controllerRef.current?.abort();
 
     const ask = async (asked: string): Promise<void> => {
@@ -131,51 +127,16 @@ const useAsk = ({ formId, dialogId }: Params): Return => {
       }
     };
 
-    const onSubmit = (event: SubmitEvent): void => {
-      event.preventDefault();
-
-      /* An example button carries its own question under the same name as
-         the field, so FormData would hold both and return the field's first.
-         The button that sent the form says which one was meant. */
-      const { submitter } = event;
-      const isExample =
-        submitter instanceof HTMLButtonElement &&
-        submitter.name === questionField;
-
-      void ask((isExample ? submitter.value : field.value).trim());
-    };
-
-    /* Enter sends, as it does in a search box; Shift+Enter still makes a new
-       line for the rare question that needs one. */
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
-
-      event.preventDefault();
-      form.requestSubmit();
-    };
-
-    /* Closing the box stops the answer, so generation stops costing money
-       for something nobody is reading. Half an answer is no use on reopening,
-       so one cut off this way is cleared rather than left looking busy. */
-    const onClose = (): void => {
-      stop();
-      setOutcome((before) => (before === 'streaming' ? 'idle' : before));
-    };
-
-    form.addEventListener('submit', onSubmit);
-    field.addEventListener('keydown', onKeyDown);
-    dialog?.addEventListener('close', onClose);
+    sendRef.current = (asked: string): void => void ask(asked);
 
     return () => {
       stop();
-      form.removeEventListener('submit', onSubmit);
-      field.removeEventListener('keydown', onKeyDown);
-      dialog?.removeEventListener('close', onClose);
+      sendRef.current = null;
     };
-  }, [formId, dialogId]);
+  }, [sendRef]);
 
   return { outcome, question, text, citations, headingRef };
 };
 
 export { isAllowed, useAsk };
-export type { Citation, Params as UseAskParams, Return as UseAskReturn };
+export type { Citation, Return as UseAskReturn };

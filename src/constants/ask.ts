@@ -8,11 +8,11 @@ import type { Icon } from '@/components/atoms/Icon/Icon';
    paid for on every click instead of served from the cache. See the contracts
    table in the system CLAUDE.md. */
 const examples = [
-  'Has Billy led teams? How big were they?',
+  'How big are the teams Billy has led?',
   'What did Billy do at Pets at Home?',
-  'How does the CV PDF get rendered?',
-  'Why is there a separate Go worker?',
-  'How does Billy use AI agents without trusting them blindly?',
+  'How does Billy put guardrails on AI coding agents?',
+  "What's Billy's main tech stack?",
+  "How does this site's CV PDF get rendered?",
 ] as const;
 
 /* The service's own limits on a question, trimmed. Kept in step by hand, as

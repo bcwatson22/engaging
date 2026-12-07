@@ -5,7 +5,10 @@ import { citationRepoPrefix, messages } from '@/constants/ask';
 import { domainName } from '@/constants/common';
 import { type AskEvent, type Result, sendAsk } from '@/data/functions/sendAsk';
 
-import { Answer, announcementFor, type AnswerProps } from './Answer';
+import { Answer, announcementFor } from './Answer';
+import { Box } from './Box';
+import { Field } from './Field';
+import { Form } from './Form';
 
 vi.mock('@/data/functions/sendAsk', () => ({
   sendAsk: vi.fn<typeof import('@/data/functions/sendAsk').sendAsk>(),
@@ -41,33 +44,26 @@ const answered = (): Result =>
     { type: 'done' },
   ]);
 
-/* Answer takes over a form rendered elsewhere, as it does inside Ask, so the
-   test renders the smallest form that has what it looks for. */
-const setup = (
-  options?: Partial<SetupOptions>,
-  props?: Partial<AnswerProps>,
-) => {
+/* Answer takes over a form rendered beside it, as it does inside Ask, so the
+   test renders the smallest one that has what it needs. */
+const setup = (options?: Partial<SetupOptions>) => {
   const setupOptions: SetupOptions = {
     result: answered(),
     ...options,
-  };
-  const setupProps: AnswerProps = {
-    formId: 'ask-form',
-    ...props,
   };
 
   vi.mocked(sendAsk).mockResolvedValue(setupOptions.result);
 
   const user = userEvent.setup();
   const rendered = render(
-    <>
-      <form id={setupProps.formId}>
+    <Box>
+      <Form>
         <label htmlFor="ask-field">Your question</label>
-        <textarea id="ask-field" name="q" />
+        <Field id="ask-field" />
         <button type="submit">Ask</button>
-      </form>
-      <Answer {...setupProps} />
-    </>,
+      </Form>
+      <Answer />
+    </Box>,
   );
 
   const ask = async (typed: string = question): Promise<void> => {

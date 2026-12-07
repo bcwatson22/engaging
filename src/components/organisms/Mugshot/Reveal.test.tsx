@@ -100,30 +100,6 @@ describe('Reveal', () => {
       );
     });
 
-    /* The answer box closes itself on Escape. Dismissing the portrait too
-       would be a second effect of one key press. */
-    it('stays open when Escape is pressed inside an open dialog', async () => {
-      const { user } = setup({
-        children: (
-          <>
-            {defaultProps.children}
-            <dialog open aria-label="Ask about my work">
-              <button type="button">Inside the dialog</button>
-            </dialog>
-          </>
-        ),
-      });
-
-      await user.click(screen.getByRole('button', { name: /about me/ }));
-      screen.getByRole('button', { name: 'Inside the dialog' }).focus();
-      await user.keyboard('{Escape}');
-
-      expect(screen.getByRole('button', { name: /about me/ })).toHaveAttribute(
-        'aria-expanded',
-        'true',
-      );
-    });
-
     it('stays open on any other key', async () => {
       const { user } = setup();
 
@@ -157,6 +133,30 @@ describe('Reveal', () => {
       expect(screen.getByRole('button')).toHaveAttribute(
         'aria-expanded',
         'false',
+      );
+    });
+
+    /* The answer box's prompt lives in the info. Pressing it is using what
+       the info shows, so it must not shut the info behind the box. */
+    it('stays open on a press of a button in the info', async () => {
+      const { user } = setup({
+        children: (
+          <div id="mock-info">
+            <h2 id="mock-heading">Mock heading</h2>
+            <button type="button">Ask about my work</button>
+          </div>
+        ),
+      });
+
+      await user.click(screen.getByRole('button', { name: /about me/ }));
+      await user.pointer({
+        keys: '[MouseLeft>]',
+        target: screen.getByRole('button', { name: 'Ask about my work' }),
+      });
+
+      expect(screen.getByRole('button', { name: /about me/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
       );
     });
 

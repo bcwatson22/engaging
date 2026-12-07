@@ -1,8 +1,14 @@
 /* The page behind a modal doesn't scroll. A modal dialog already makes it
    inert, but the scrollbar still moves it, which reads as the dialog being
-   less modal than it is. */
+   less modal than it is.
+
+   The gutter stays reserved while it is locked. Where scrollbars take up room
+   (Windows, or a Mac with a mouse plugged in), hiding the bar widened the page
+   by its width and the lock lifting narrowed it again, as the box began to
+   fade, so everything behind jumped sideways on both open and close. */
 html:has(.ask-dialog[open]) {
   overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 @utility ask-dialog {
@@ -21,59 +27,133 @@ html:has(.ask-dialog[open]) {
 
   /* A centred panel, and a full-height sheet on a phone, where a floating
      card leaves too little room for the answer. The height cap comes first,
-     so the phone's override after it wins. */
+     so the phone's override after it wins.
+
+     The dialog itself is a bare frame, sized to the panel inside, which
+     carries the border, the background and the scrolling. So a click whose
+     target is the dialog can only have landed on the backdrop, and closing
+     on one needs no measuring (see Dialog). On the dialog, the border and
+     the scrollbar were its own too, and a click on either looked the same
+     as one outside. */
   max-height: min(85dvh, 48rem);
 
-  @apply text-brand-dark dark:text-brand-light m-auto w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl p-0;
-  @apply max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none;
-  background: var(--reset);
-  border: 2px solid var(--accent);
+  @apply text-brand-dark dark:text-brand-light m-auto w-[calc(100%-2rem)] max-w-2xl overflow-visible border-0 bg-transparent p-0;
+  @apply max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none;
+
+  /* The heading and the close button stay in reach however far down a long
+     answer has been read. The header reaches out over the panel's padding so
+     the text scrolls under it, and pulls the same back below so the layout at
+     rest is unchanged. The scroll padding keeps whatever takes focus (the
+     field, the answer's heading) from landing underneath it. */
+  & > .panel {
+    max-height: inherit;
+    scroll-padding-block-start: 5.5rem;
+
+    @apply overflow-y-auto rounded-2xl max-sm:h-full max-sm:rounded-none;
+
+    background: var(--reset);
+    border: 2px solid var(--accent);
+  }
+
+  & .panel > header {
+    @apply sticky -top-6 z-10 -mx-6 -mt-6 -mb-3 px-6 pt-6 pb-3;
+    @apply max-sm:-top-4 max-sm:-mx-4 max-sm:-mt-4 max-sm:px-4 max-sm:pt-4;
+
+    /* The CV's stuck company headings' edge: the panel's colour on a layer
+       behind the heading, with a shadow of the same colour, so what scrolls
+       under fades out over a few pixels rather than being cut at a line.
+       Below the heading and the button, inside the header's own stacking. */
+    &::before {
+      content: '';
+
+      @apply absolute inset-0 -z-10;
+
+      background: var(--reset);
+      box-shadow: 0 3px 5px 3px var(--reset);
+    }
+  }
 
   /* In and out, by CSS alone. allow-discrete lets display and the top layer
      wait for the fade to finish on the way out; @starting-style is where it
-     fades in from. The same shape as the site's other entrances: a short
-     rise and fade, with no scaling past the point of reading as a jump. */
-  opacity: 0;
-  translate: 0 1rem;
-  transition:
-    opacity 200ms ease-out,
-    translate 200ms ease-out,
-    overlay 200ms ease-out allow-discrete,
-    display 200ms ease-out allow-discrete;
+     comes in from. A slight settle from 105% rather than a rise, as a panel
+     arriving in front of the page.
+
+     The same 250ms ease-in-out both ways: Motion's easeInOut at 0.25s, so
+     it matches if the box ever moves to Motion.
+
+     Only opacity and scale move, here and on the backdrop, so the whole of it
+     runs on the compositor. The backdrop's colour used to fade instead, which
+     is repainted on the main thread every frame, alongside the particles and
+     the orbit, and stuttered whenever they were busy.
+
+     Never quite 0 or 1: at the ends some browsers drop the compositing layer,
+     and promoting it again on the next frame is the stutter this avoids.
+
+     The timing is set on the backdrop too, which older browsers don't let
+     inherit from the dialog. */
+  &,
+  &::backdrop {
+    --ask-ease: 250ms ease-in-out;
+  }
+
+  opacity: 0.001;
+  scale: 1.05;
 
   &[open] {
-    opacity: 1;
-    translate: 0 0;
+    opacity: 0.999;
+    scale: 1;
+    transition:
+      opacity var(--ask-ease),
+      scale var(--ask-ease);
 
     @starting-style {
-      opacity: 0;
-      translate: 0 1rem;
+      opacity: 0.001;
+      scale: 1.05;
     }
   }
 
+  /* A tint and nothing more. A blur here was redrawn on every frame of the
+     fade, over a page whose particles and orbit are already moving, and made
+     the first open stutter. */
   &::backdrop {
-    background: rgb(0 0 0 / 0);
-    backdrop-filter: blur(0);
-    transition:
-      background 200ms ease-out,
-      backdrop-filter 200ms ease-out,
-      overlay 200ms ease-out allow-discrete,
-      display 200ms ease-out allow-discrete;
+    background: rgb(0 0 0 / 0.7);
+    opacity: 0.001;
   }
 
   &[open]::backdrop {
-    background: rgb(0 0 0 / 0.6);
-    backdrop-filter: blur(4px);
+    opacity: 0.999;
+    transition: opacity var(--ask-ease);
 
     @starting-style {
-      background: rgb(0 0 0 / 0);
-      backdrop-filter: blur(0);
+      opacity: 0.001;
     }
   }
 
-  @apply motion-off:transition-none motion-off:translate-none;
+  /* The way out fades only where the browser can hold the dialog in the top
+     layer while it does. Without overlay (Safari and Firefox, for now) a
+     closing dialog leaves the top layer at once: for the length of the fade it
+     dropped behind the page, in its non-modal position, with its backdrop
+     already gone, which flickered. There it closes in a single frame instead. */
+  @supports (overlay: auto) {
+    transition:
+      opacity var(--ask-ease),
+      scale var(--ask-ease),
+      overlay var(--ask-ease) allow-discrete,
+      display var(--ask-ease) allow-discrete;
 
-  &::backdrop {
+    &::backdrop {
+      transition:
+        opacity var(--ask-ease),
+        overlay var(--ask-ease) allow-discrete,
+        display var(--ask-ease) allow-discrete;
+    }
+  }
+
+  @apply motion-off:transition-none motion-off:scale-100;
+
+  &[open],
+  &::backdrop,
+  &[open]::backdrop {
     @apply motion-off:transition-none;
   }
 }
@@ -104,11 +184,15 @@ html:has(.ask-dialog[open]) {
   }
 }
 
-@utility ask-panel {
+@utility panel {
   @apply flex flex-col gap-6 p-6 max-sm:p-4;
 
   & header {
-    @apply flex items-start justify-between gap-4;
+    @apply flex items-center justify-between gap-4;
+  }
+
+  & .intro {
+    @apply flex flex-col items-start gap-2;
   }
 
   & .ask-form {

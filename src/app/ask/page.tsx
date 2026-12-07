@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { Particles } from '@/components/atoms/Particles/Particles';
 import { Transition } from '@/components/atoms/Transition/Transition';
 import { Ask } from '@/components/organisms/Ask/Ask';
+import { Box } from '@/components/organisms/Ask/Box';
 import { questionField } from '@/constants/ask';
 import { domainName } from '@/constants/common';
 import { metadata as shared, viewport } from '@/constants/metadata';
@@ -59,7 +60,9 @@ const AskPage = async ({ searchParams }: Props) => {
             opacityDark={0.3}
           />
         </Suspense>
-        <Ask question={asked} />
+        <Box question={asked}>
+          <Ask />
+        </Box>
       </main>
     </Transition>
   );

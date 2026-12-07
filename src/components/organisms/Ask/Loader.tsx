@@ -1,80 +1,32 @@
 'use client';
 
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense } from 'react';
 
-const load = () => import('./Answer');
+import { useBox } from './Box';
 
-const Answer = lazy(() => load().then(({ Answer }) => ({ default: Answer })));
+const Answer = lazy(() =>
+  import('./Answer').then(({ Answer }) => ({ default: Answer })),
+);
 
 type Props = {
-  formId: string;
-  dialogId?: string;
+  isEager?: boolean;
 };
 
-/* The only script the answer box adds to the home page's first load: a few
-   listeners, and the import of the rest. The answer island is fetched when
-   the box opens, and warmed a moment earlier when the pointer or focus
-   reaches the prompt, so it is usually there before the first key is typed.
+/* Fetches and mounts the answer island, the part of the box that needs
+   JavaScript, so none of it is in the home page's first load.
 
-   On the /ask page there is no dialog to wait for: the form is already on
-   screen, so the island loads straight away. */
-const Loader = ({ formId, dialogId }: Props) => {
-  const [isLoaded, setIsLoaded] = useState<boolean>(!dialogId);
+   On the home page it waits for the Box to say someone is heading for the
+   prompt, not for the box to open. Mounted on open, its download, parse and
+   first render all landed inside the box's entrance and made the first one
+   stutter. Mounted early, the box opens on a page with nothing left to do.
 
-  useEffect(() => {
-    if (!dialogId) return;
+   On the /ask page the form is already on screen, so it is eager. */
+const Loader = ({ isEager = false }: Props) => {
+  const { isWanted } = useBox();
 
-    const dialog = document.getElementById(dialogId) as HTMLDialogElement;
-    const form = document.getElementById(formId) as HTMLFormElement;
-    const prompts = document.querySelectorAll<HTMLButtonElement>(
-      `[commandfor="${dialogId}"]`,
-    );
-
-    const warm = (): void => void load();
-
-    /* Invoker commands open the dialog with no script at all, and are
-       Baseline. Where a browser predates them, the prompt opens it here
-       instead, once this has loaded. */
-    const isCommandable = 'commandForElement' in HTMLButtonElement.prototype;
-
-    const open = (): void => {
-      if (!isCommandable) dialog.showModal();
-      setIsLoaded(true);
-    };
-
-    /* Into the field rather than onto the close button, which is first in
-       the dialog and where the browser would put focus by itself. Done here
-       rather than with autofocus, which would also move focus on the /ask
-       page, where nobody asked for it. */
-    const onToggle = (event: Event): void => {
-      if ((event as ToggleEvent).newState !== 'open') return;
-
-      setIsLoaded(true);
-      (form.querySelector('textarea') as HTMLTextAreaElement).focus();
-    };
-
-    dialog.addEventListener('toggle', onToggle);
-
-    for (const prompt of prompts) {
-      prompt.addEventListener('pointerenter', warm);
-      prompt.addEventListener('focus', warm);
-      prompt.addEventListener('click', open);
-    }
-
-    return () => {
-      dialog.removeEventListener('toggle', onToggle);
-
-      for (const prompt of prompts) {
-        prompt.removeEventListener('pointerenter', warm);
-        prompt.removeEventListener('focus', warm);
-        prompt.removeEventListener('click', open);
-      }
-    };
-  }, [formId, dialogId]);
-
-  return isLoaded ? (
+  return isEager || isWanted ? (
     <Suspense>
-      <Answer formId={formId} dialogId={dialogId} />
+      <Answer />
     </Suspense>
   ) : null;
 };

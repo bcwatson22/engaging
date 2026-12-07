@@ -122,9 +122,9 @@
    indefinitely rather than while loading. Transitions and scroll effects are
    stopped where they are declared, with the motion-off variant.
 
-   The ask prompt's typed examples are left out on purpose. Paused in place,
-   they would freeze half-way through a word; Prompt.css drops the animation
-   with motion-off instead, so the first question shows in full. */
+   The ask prompt is left out on purpose. Its typing is run by Typer, which
+   reads the same preference and stops with the first question in full rather
+   than half-way through a word, and its caret is dropped with motion-off. */
 :root[data-motion='paused'] {
   & .technologies,
   & .technologies li div,

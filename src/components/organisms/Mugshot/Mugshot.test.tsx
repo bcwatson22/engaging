@@ -1,7 +1,8 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 
 import { Details } from '@/components/molecules/Details/Details';
 import { Technology } from '@/components/molecules/Technology/Technology';
+import { Box } from '@/components/organisms/Ask/Box';
 import { mockHome } from '@/data/mock/home';
 
 import { Mugshot, type MugshotProps } from './Mugshot';
@@ -39,8 +40,13 @@ const { heading, description, links, image } = mugshot;
 
 const defaultProps: MugshotProps = { mugshot, technologies };
 
+/* In a Box, as on the home page: the prompt in its info opens the box. */
 const setup = (props?: Partial<MugshotProps>) =>
-  render(<Mugshot {...defaultProps} {...props} />);
+  render(
+    <Box>
+      <Mugshot {...defaultProps} {...props} />
+    </Box>,
+  );
 
 describe('Mugshot', () => {
   beforeEach(() => {
@@ -54,11 +60,16 @@ describe('Mugshot', () => {
     await expect(container).toHaveNoViolations();
   });
 
-  it('offers the answer box', () => {
+  /* In the info, so it shows with the rest of it: on hover, on focus, or
+     when About is pressed. */
+  it('offers the answer box in the info', () => {
     setup();
 
     expect(
-      screen.getByRole('button', { name: 'Ask about my work' }),
+      within(screen.getByRole('region', { name: heading })).getByRole(
+        'button',
+        { name: 'Ask about my work' },
+      ),
     ).toHaveAttribute('aria-haspopup', 'dialog');
   });
 

@@ -13,9 +13,7 @@ import {
   type Outcome,
   outcomes,
 } from '@/constants/ask';
-import { useAsk, type UseAskParams } from '@/hooks/useAsk/useAsk';
-
-type Props = UseAskParams;
+import { useAsk } from '@/hooks/useAsk/useAsk';
 
 const isEnded = (outcome: Outcome): outcome is Ended => outcome in outcomes;
 
@@ -34,13 +32,10 @@ const announcementFor = (outcome: Outcome, sources: number): string => {
 /* The part of the answer box that needs JavaScript: sending the question and
    showing the answer as it streams. Loaded on demand by Loader, so none of
    this is in the home page's first load. */
-const Answer = ({ formId, dialogId }: Props) => {
+const Answer = () => {
   const headingId = useId();
   const sourcesId = useId();
-  const { outcome, question, text, citations, headingRef } = useAsk({
-    formId,
-    dialogId,
-  });
+  const { outcome, question, text, citations, headingRef } = useAsk();
 
   const isShown = outcome !== 'idle';
   const isStreaming = outcome === 'streaming';
@@ -108,4 +103,3 @@ const Answer = ({ formId, dialogId }: Props) => {
 };
 
 export { Answer, announcementFor };
-export type { Props as AnswerProps };

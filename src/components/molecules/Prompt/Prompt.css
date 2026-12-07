@@ -1,44 +1,66 @@
-/* Each example takes a fifth of the cycle: typed out a character at a time,
-   held, then faded so the next can start. steps() is set per keyframe so only
-   the typing ticks; the fade stays smooth. */
-@keyframes prompt-type {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 1;
-    animation-timing-function: steps(var(--chars), end);
-  }
-
-  8% {
-    clip-path: inset(0 0 0 0);
-    animation-timing-function: linear;
-  }
-
-  18% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-
-  20%,
-  100% {
-    clip-path: inset(0 0 0 0);
+/* A caret that blinks as a text field's does: on and off, no fade. */
+@keyframes prompt-caret {
+  50% {
     opacity: 0;
   }
 }
 
 @utility prompt {
-  /* Five examples, six seconds each. */
-  --slot: 6s;
-  --cycle: calc(var(--slot) * 5);
-
-  @apply relative z-20 mx-auto mt-6 flex w-full max-w-80 cursor-pointer rounded-full;
+  @apply relative flex w-full max-w-80 cursor-pointer rounded-full;
   @apply print:hidden;
 
   /* The About badge's pill: the same height, ring, tint and blur, so the two
      read as one family with the nav's pills. Wider, and with its text
      left-aligned, so it reads as a field to type into. */
   & .prompt-field {
-    @apply flex h-11 w-full items-center gap-2 rounded-full bg-black/60 pr-4 pl-2.5 text-start text-base text-white inset-ring inset-ring-white/20 backdrop-blur-sm;
-    @apply motion-off:transition-none transition-[background-color,box-shadow] duration-300;
+    @apply relative isolate flex h-11 w-full items-center gap-2 overflow-hidden rounded-full bg-black/60 pr-4 pl-2.5 text-start text-base text-white inset-ring inset-ring-white/20 backdrop-blur-sm;
+    @apply motion-off:transition-none transition-[box-shadow] duration-300;
+
+    /* The press shrink, as every button has, and likewise not transitioned:
+       with motion off it would snap rather than move, so it is dropped. */
+    @apply motion-off:active:scale-none! active:scale-[0.98];
+  }
+
+  /* The buttons' colour wipe, as a light tint across the pill, since a solid
+     fill would stop it reading as a field. It grows from the left, as theirs
+     does. The buttons never shrink a layer back, because that would travel
+     right to left; with no solid resting colour to wipe over a translucent
+     pill, this fades out instead, and only then resets its width.
+
+     A layer of its own, scaled rather than a background resized, so it runs
+     on the compositor. The pill clips its square ends to the round. */
+  & .prompt-field::before {
+    content: '';
+
+    @apply absolute inset-0 -z-10 origin-left bg-white/15;
+
+    opacity: 0;
+    scale: 0 1;
+    transition:
+      opacity 0.3s ease-out,
+      scale 0s 0.3s;
+
+    @apply motion-off:transition-none;
+  }
+
+  &:focus-visible .prompt-field::before {
+    opacity: 1;
+    scale: 1;
+    transition: scale 0.125s ease-out;
+
+    @apply motion-off:transition-none;
+  }
+
+  /* Gated, as the About badge is: a tap leaves :hover behind on a touch
+     screen, which would hold the tint on after the box had closed. */
+  @media (hover: hover) {
+    &:hover .prompt-field::before {
+      opacity: 1;
+      scale: 1;
+      transition: scale 0.125s ease-out;
+
+      @apply motion-off:transition-none;
+    }
   }
 
   /* Not the shared `vector` utility, which is absolutely positioned against
@@ -49,7 +71,7 @@
 
   &:hover .prompt-field,
   &:focus-visible .prompt-field {
-    @apply bg-black/75 inset-ring-white/40;
+    @apply inset-ring-white/40;
   }
 
   /* On the pill rather than the button's own box, which is the same shape
@@ -62,56 +84,66 @@
     }
   }
 
+  /* Scrolls as a field does once the text is wider than the pill: the end,
+     where the caret is, stays in view and the start goes off the left. The
+     spacer after the caret takes up the slack while the text is short, so it
+     stays left-aligned until then; past that, flex-end lets the overflow go
+     out of the start rather than the end. */
   & .typed {
-    @apply grid min-w-0 grow;
-  }
+    @apply flex min-w-0 grow items-center justify-end overflow-hidden whitespace-nowrap;
 
-  /* Stacked in one cell, so the pill is as tall as one line whichever is
-     showing. The first rests in full and the rest are hidden: that is what a
-     splash screen captures, what shows with motion off, and what shows in the
-     three seconds before typing starts.
+    /* A long question fades out before the icon rather than being cut off
+       at a line. A mask rather than the shadow the dialog's header uses: the
+       pill is translucent over the photo, so a shadow in any colour would
+       show as a band, where a mask fades the text itself.
 
-     The delay is longer than the worker's SettleDelay (two seconds, in
-     engaging-worker's internal/render/startup.go), which captures the home
-     page as PWA splash screens with no reduced-motion emulation. Typing any
-     sooner and every capture freezes it mid-word. */
-  & .typed > span {
-    @apply truncate;
+       The fade fills the gap between the icon and the text: the field is
+       pulled back over the gap and padded out by the same, so a short
+       question starts where it always did, clear of the fade. Overflow is
+       clipped at the padding's edge rather than the content's, so a long one
+       runs on into the gap and fades across it, about the spread of the
+       dialog header's edge. */
+    @apply -ml-2 pl-2;
 
-    grid-area: 1 / 1;
-    opacity: 0;
-    /* No fill mode, so during its delay each shows its resting style rather
-       than the first keyframe: the first question in full, the rest hidden. */
-    animation: prompt-type var(--cycle) infinite;
-    animation-delay: calc(3s + var(--i) * var(--slot));
+    mask-image: linear-gradient(to right, transparent, black 0.5rem);
 
-    /* Stopped, not paused: see the paused list in globals.css. A loop paused
-       in place would leave a half-typed question showing; dropped instead,
-       the first question shows in full until motion is allowed again. */
-    @apply motion-off:animate-none;
+    & > span:first-child {
+      @apply shrink-0;
+    }
 
-    &:first-child {
-      opacity: 1;
+    &::after {
+      content: '';
+      flex: 1 0 0;
     }
   }
 
-  /* Still while the pointer or focus is on it, so it isn't moving under the
-     pointer. */
-  &:hover .typed > span,
-  &:focus-visible .typed > span {
-    animation-play-state: paused;
+  & .caret {
+    @apply ml-px h-5 w-0.5 shrink-0 bg-current;
+
+    animation: prompt-caret 1s step-end infinite;
+
+    @apply motion-off:animate-none;
   }
 
-  /* The tint and ring are backgrounds and shadows, which forced colours
-     drops. A border keeps the field's edge visible. */
+  /* The tint, ring and wipe are backgrounds and shadows, which forced colours
+     drops. A border keeps the field's edge visible, and the wipe goes, so a
+     forced background can't sit over the text. */
   @media (forced-colors: active) {
     & .prompt-field {
       border: 1px solid CanvasText;
     }
 
+    & .prompt-field::before {
+      @apply hidden;
+    }
+
     &:hover .prompt-field,
     &:focus-visible .prompt-field {
       border-color: Highlight;
+    }
+
+    & .caret {
+      background: CanvasText;
     }
   }
 }

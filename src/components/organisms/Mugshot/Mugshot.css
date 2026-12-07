@@ -59,9 +59,16 @@
 
   & h2,
   & p,
-  & li {
+  & li,
+  & .prompt {
     @apply translate-y-2 opacity-0 transition-all duration-300;
     @apply motion-off:translate-y-0 motion-off:opacity-100;
+  }
+
+  /* Last in, after the links, and with room above it so it reads as its own
+     thing rather than a fourth link. */
+  & .prompt {
+    @apply mt-4 delay-225;
   }
 
   & h2 {
@@ -133,7 +140,8 @@
   & .info {
     @apply opacity-100;
 
-    & a {
+    & a,
+    & .prompt {
       @apply pointer-events-auto;
     }
 
@@ -152,7 +160,8 @@
 
   & h2,
   & p,
-  & li {
+  & li,
+  & .prompt {
     @apply translate-y-0 opacity-100;
   }
 

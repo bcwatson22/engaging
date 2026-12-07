@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 
 import { Particles } from '@/components/atoms/Particles/Particles';
 import { Ask } from '@/components/organisms/Ask/Ask';
+import { Box } from '@/components/organisms/Ask/Box';
 import { examples, questionField } from '@/constants/ask';
 import { domainName } from '@/constants/common';
 import { metadata as shared } from '@/constants/metadata';
@@ -15,6 +16,14 @@ import AskPage, {
 
 vi.mock('@/components/organisms/Ask/Ask', () => ({
   Ask: vi.fn<typeof import('@/components/organisms/Ask/Ask').Ask>(),
+}));
+
+/* Passes its children through, so the page's Ask still renders and the
+   question can be read off what the Box was given. */
+vi.mock('@/components/organisms/Ask/Box', () => ({
+  Box: vi.fn<typeof import('@/components/organisms/Ask/Box').Box>(
+    ({ children }) => <>{children}</>,
+  ),
 }));
 
 vi.mock('@/components/atoms/Particles/Particles', () => ({
@@ -73,12 +82,18 @@ describe('AskPage', () => {
     expect(Particles).toHaveBeenCalledTimes(1);
   });
 
+  it('holds the answer box', async () => {
+    await setup();
+
+    expect(Ask).toHaveBeenCalledTimes(1);
+  });
+
   it('fills the box with the question from the address', async () => {
     await setup({ [questionField]: examples[1] });
 
-    expect(Ask).toHaveBeenNthCalledWith(
+    expect(Box).toHaveBeenNthCalledWith(
       1,
-      { question: examples[1] },
+      expect.objectContaining({ question: examples[1] }),
       undefined,
     );
   });
@@ -86,7 +101,11 @@ describe('AskPage', () => {
   it('leaves the box empty with no question in the address', async () => {
     await setup();
 
-    expect(Ask).toHaveBeenNthCalledWith(1, { question: '' }, undefined);
+    expect(Box).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ question: '' }),
+      undefined,
+    );
   });
 
   describe('metadata', () => {

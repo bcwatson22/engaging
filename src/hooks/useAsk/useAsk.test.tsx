@@ -1,6 +1,17 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 
+import { Box, type BoxValue, useBox } from '@/components/organisms/Ask/Box';
+import { Dialog } from '@/components/organisms/Ask/Dialog';
+import { Field } from '@/components/organisms/Ask/Field';
+import { Form } from '@/components/organisms/Ask/Form';
 import {
   citationRepoPrefix,
   examples,
@@ -10,7 +21,7 @@ import {
 import { domainName } from '@/constants/common';
 import { type AskEvent, type Result, sendAsk } from '@/data/functions/sendAsk';
 
-import { isAllowed, useAsk, type UseAskParams } from './useAsk';
+import { isAllowed, useAsk } from './useAsk';
 
 vi.mock('@/data/functions/sendAsk', () => ({
   sendAsk: vi.fn<typeof import('@/data/functions/sendAsk').sendAsk>(),
@@ -66,87 +77,78 @@ const answered = (): Result =>
     { type: 'done' },
   ]);
 
-/* The hook takes over a form the server rendered, found by id, so the test
-   supplies one shaped like Ask's: the field, the Ask button, and an example
-   button carrying its question under the field's name. */
-const buildForm = (formId: string): HTMLFormElement => {
-  const form = document.createElement('form');
-  form.id = formId;
-
-  const field = document.createElement('textarea');
-  field.name = questionField;
-  field.setAttribute('aria-label', 'Your question');
-
-  const send = document.createElement('button');
-  send.type = 'submit';
-  send.textContent = 'Ask';
-
-  const example = document.createElement('button');
-  example.type = 'submit';
-  example.name = questionField;
-  example.value = examples[0];
-  example.textContent = examples[0];
-
-  form.append(field, send, example);
-  document.body.append(form);
-
-  return form;
-};
-
-const setup = (
-  options?: Partial<SetupOptions>,
-  params?: Partial<UseAskParams>,
-) => {
+/* The hook takes over a form the server rendered, through the Box, so the
+   test renders the real pieces around it, shaped like Ask's: the dialog, the
+   field, the Ask button, and an example button carrying its question under
+   the field's name. */
+const setup = (options?: Partial<SetupOptions>) => {
   const setupOptions: SetupOptions = {
     result: answered(),
     ...options,
   };
-  const setupParams: UseAskParams = {
-    formId: 'ask-form',
-    dialogId: 'ask-dialog',
-    ...params,
-  };
 
   vi.mocked(sendAsk).mockResolvedValue(setupOptions.result);
 
+  let box: BoxValue | undefined;
+
+  /* Keeps hold of what the Box shares, to check what the hook leaves there. */
+  const Spy = () => {
+    box = useBox();
+
+    return null;
+  };
+
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <Box>
+      <Dialog labelledBy="ask-heading">
+        <h2 id="ask-heading">Ask about my work</h2>
+        <Form>
+          <label htmlFor="ask-field">Your question</label>
+          <Field id="ask-field" />
+          <button type="submit">Ask</button>
+          <button type="submit" name={questionField} value={examples[0]}>
+            {examples[0]}
+          </button>
+        </Form>
+        <Spy />
+        {children}
+      </Dialog>
+    </Box>
+  );
+
   const user = userEvent.setup();
-  const form = buildForm(setupParams.formId);
-  const dialog = document.createElement('dialog');
-  dialog.id = 'ask-dialog';
-  document.body.append(dialog);
+  const rendered = renderHook(() => useAsk(), { wrapper });
+  const dialog = screen.getByRole('dialog', { hidden: true });
+
+  act(() => (dialog as HTMLDialogElement).showModal());
 
   const heading = document.createElement('h3');
   heading.tabIndex = -1;
   document.body.append(heading);
 
-  const rendered = renderHook(() => useAsk(setupParams));
-
   rendered.result.current.headingRef.current = heading;
 
-  const textarea = form.querySelector('textarea') as HTMLTextAreaElement;
-  const [send, example] = form.querySelectorAll('button');
+  const textarea = screen.getByRole('textbox', { name: 'Your question' });
+  const send = screen.getByRole('button', { name: 'Ask' });
+  const example = screen.getByRole('button', { name: examples[0] });
 
   const ask = async (typed: string = question): Promise<void> => {
     await user.type(textarea, typed);
     await user.click(send);
   };
 
-  const close = (): void =>
-    act(() => {
-      dialog.dispatchEvent(new Event('close'));
-    });
+  const close = (): void => act(() => (dialog as HTMLDialogElement).close());
 
   return {
     ...rendered,
     user,
-    form,
     textarea,
     send,
     example,
-    dialog,
     heading,
     ask,
     close,
+    box: (): BoxValue => box as BoxValue,
   };
 };
 
@@ -245,11 +247,15 @@ describe('useAsk', () => {
       expect(result.current.outcome).toBe('invalid');
     });
 
+    /* The field's maxLength stops typing past the limit, so a longer one is
+       set directly, as a paste in an older browser could. */
     it('reports a question too long to send as invalid', async () => {
-      const { result, textarea, form } = setup();
+      const { result, textarea, user, send } = setup();
 
-      textarea.value = 'a'.repeat(maxQuestion + 1);
-      act(() => form.requestSubmit());
+      fireEvent.change(textarea, {
+        target: { value: 'a'.repeat(maxQuestion + 1) },
+      });
+      await user.click(send);
 
       expect(result.current.outcome).toBe('invalid');
       expect(sendAsk).not.toHaveBeenCalled();
@@ -261,41 +267,6 @@ describe('useAsk', () => {
       await ask();
 
       expect(result.current.outcome).toBe('limited');
-    });
-  });
-
-  describe('the keyboard', () => {
-    it('sends on Enter', async () => {
-      const { user, textarea } = setup();
-
-      await user.type(textarea, `${question}{Enter}`);
-
-      expect(sendAsk).toHaveBeenNthCalledWith(
-        1,
-        question,
-        expect.any(AbortSignal),
-      );
-    });
-
-    it('makes a new line on Shift+Enter', async () => {
-      const { user, textarea } = setup();
-
-      await user.type(textarea, 'First line{Shift>}{Enter}{/Shift}');
-
-      expect(sendAsk).not.toHaveBeenCalled();
-      expect(textarea.value).toBe('First line\n');
-    });
-
-    /* An input method composing a character uses Enter to accept it, which
-       must not send a half-written question. */
-    it('leaves Enter alone while a character is being composed', () => {
-      const { textarea } = setup();
-
-      textarea.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', isComposing: true }),
-      );
-
-      expect(sendAsk).not.toHaveBeenCalled();
     });
   });
 
@@ -500,8 +471,10 @@ describe('useAsk', () => {
     });
   });
 
+  /* The box can be closed by a click anywhere outside it, so closing is not
+     taken as giving up: the answer carries on and is there on reopening. */
   describe('closing the box', () => {
-    it('stops the answer', async () => {
+    it('lets the answer carry on', async () => {
       const gate = deferred();
       const { ask, close } = setup({
         result: streamOf([{ type: 'delta', text: 'Part' }, { type: 'done' }], {
@@ -515,16 +488,22 @@ describe('useAsk', () => {
 
       const [, signal] = vi.mocked(sendAsk).mock.calls[0];
 
-      expect(signal.aborted).toBe(true);
+      expect(signal.aborted).toBe(false);
+
+      await act(async () => gate.resolve());
     });
 
-    it('clears an answer cut off part-way', async () => {
+    it('finishes the answer out of sight', async () => {
       const gate = deferred();
       const { result, ask, close } = setup({
-        result: streamOf([{ type: 'delta', text: 'Part' }, { type: 'done' }], {
-          after: 1,
-          wait: gate.promise,
-        }),
+        result: streamOf(
+          [
+            { type: 'delta', text: 'Part' },
+            { type: 'citation', ...readme },
+            { type: 'done' },
+          ],
+          { after: 1, wait: gate.promise },
+        ),
       });
 
       await ask();
@@ -532,26 +511,8 @@ describe('useAsk', () => {
       close();
       await act(async () => gate.resolve());
 
-      expect(result.current.outcome).toBe('idle');
-    });
-
-    it('keeps a finished answer', async () => {
-      const { result, ask, close } = setup();
-
-      await ask();
       await waitFor(() => expect(result.current.outcome).toBe('answered'));
-      close();
-
-      expect(result.current.outcome).toBe('answered');
     });
-  });
-
-  it('works on a page with no box to close', async () => {
-    const { result, ask } = setup(undefined, { dialogId: undefined });
-
-    await ask();
-
-    await waitFor(() => expect(result.current.outcome).toBe('answered'));
   });
 
   describe('unmounting', () => {
@@ -572,15 +533,19 @@ describe('useAsk', () => {
       expect(signal.aborted).toBe(true);
     });
 
-    it('stops listening to the form', async () => {
-      const { form, unmount } = setup();
+    /* So the form goes back to sending itself to /ask, as with no script. */
+    it('hands the form back', () => {
+      const { box, unmount } = setup();
 
       unmount();
-      /* Nothing is listening now, so the browser would navigate. */
-      form.addEventListener('submit', (event) => event.preventDefault());
-      act(() => form.requestSubmit());
 
-      expect(sendAsk).not.toHaveBeenCalled();
+      expect(box().sendRef.current).toBeNull();
+    });
+
+    it('takes the form over while mounted', () => {
+      const { box } = setup();
+
+      expect(box().sendRef.current).toEqual(expect.any(Function));
     });
   });
 });
