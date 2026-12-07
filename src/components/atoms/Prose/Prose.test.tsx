@@ -9,11 +9,20 @@ const answer = `He led squads at Pets at Home.
 
 See the [CV](https://evil.example) for more.`;
 
+/* Markup an answer could carry if a source or the model were tricked into
+   writing it. Shown as typed, it can't load or run anything. */
+const injected = '<img src=x onerror=alert(1)>';
+
+/* Mid-stream, a bold mark has arrived without its closing pair. */
+const unclosed = 'He led **fifteen';
+
+const emptyMarks = 'Stars **** and ticks ``';
+
 const setup = (props?: Partial<ProseProps>) =>
   render(<Prose text={answer} {...props} />);
 
 describe('Prose', () => {
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();
@@ -60,10 +69,10 @@ describe('Prose', () => {
   });
 
   it('renders HTML in an answer as text', () => {
-    setup({ text: '<img src=x onerror=alert(1)>' });
+    setup({ text: injected });
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
-    expect(screen.getByText('<img src=x onerror=alert(1)>')).toBeVisible();
+    expect(screen.getByText(injected)).toBeVisible();
   });
 
   it('joins a paragraph’s lines with a space', () => {
@@ -72,17 +81,16 @@ describe('Prose', () => {
     expect(screen.getByText('One line and the next')).toBeVisible();
   });
 
-  /* Mid-stream, a bold mark has arrived without its closing pair. */
-  it('shows an unclosed mark as it stands', () => {
-    setup({ text: 'He led **fifteen' });
+  it('renders an unclosed mark as it stands', () => {
+    setup({ text: unclosed });
 
-    expect(screen.getByText('He led **fifteen')).toBeVisible();
+    expect(screen.getByText(unclosed)).toBeVisible();
   });
 
   it('leaves empty marks as text', () => {
-    setup({ text: 'Stars **** and ticks ``' });
+    setup({ text: emptyMarks });
 
-    expect(screen.getByText('Stars **** and ticks ``')).toBeVisible();
+    expect(screen.getByText(emptyMarks)).toBeVisible();
   });
 
   it('renders nothing for an empty answer', () => {

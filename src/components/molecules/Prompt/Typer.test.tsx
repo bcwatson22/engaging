@@ -70,7 +70,7 @@ describe('keystroke', () => {
     expect(keystroke(' ', 0)).toBeGreaterThan(keystroke('a', 0));
   });
 
-  it.each(['?', '.', ',', '!'])('pauses longer after "%s"', (char) => {
+  it.each(['?', '.', ',', '!'])('pauses longer after `%s`', (char) => {
     expect(keystroke(char, 0)).toBeGreaterThan(keystroke(' ', 0));
   });
 });
@@ -94,7 +94,7 @@ describe('Typer', () => {
     expect(typed()).toBe(first);
   });
 
-  it('shows a caret', () => {
+  it('renders a caret', () => {
     const { container } = setup();
 
     expect(container.querySelector('.caret')).toBeInTheDocument();
@@ -153,16 +153,14 @@ describe('Typer', () => {
     expect(typed()).toBe(first);
   });
 
-  it('stays still with motion paused', () => {
-    const { typed, wait } = setup({ isPaused: true });
-
-    wait(hold * 4);
-
-    expect(typed()).toBe(first);
-  });
-
-  it('stays still when the system asks for reduced motion', () => {
-    const { typed, wait } = setup({ isReduced: true });
+  it.each([
+    { when: 'with motion paused', options: { isPaused: true } },
+    {
+      when: 'when the system asks for reduced motion',
+      options: { isReduced: true },
+    },
+  ])('stays still $when', ({ options }) => {
+    const { typed, wait } = setup(options);
 
     wait(hold * 4);
 
@@ -170,7 +168,7 @@ describe('Typer', () => {
   });
 
   /* Paused mid-word, it would freeze half a question on screen. */
-  it('shows the first question in full when paused part-way', () => {
+  it('renders the first question in full when paused part-way', () => {
     const { typed, wait, setPaused } = setup();
 
     wait(hold + backspace * 5);

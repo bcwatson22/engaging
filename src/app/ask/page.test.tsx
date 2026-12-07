@@ -64,7 +64,7 @@ describe('AskPage', () => {
     vi.clearAllMocks();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = await setup();
 
     await expect(container).toHaveNoViolations();
@@ -73,7 +73,9 @@ describe('AskPage', () => {
   it('gives the page a heading for assistive technology', async () => {
     await setup();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
+    expect(
+      screen.getByRole('heading', { level: 1, name: title }),
+    ).toBeInTheDocument();
   });
 
   it('carries the same particle field as the contact page', async () => {
@@ -82,7 +84,7 @@ describe('AskPage', () => {
     expect(Particles).toHaveBeenCalledTimes(1);
   });
 
-  it('holds the answer box', async () => {
+  it('renders the answer box', async () => {
     await setup();
 
     expect(Ask).toHaveBeenCalledTimes(1);

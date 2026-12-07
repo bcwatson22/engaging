@@ -136,7 +136,7 @@ describe('CVPage', () => {
     );
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = await setup();
 
     vi.useRealTimers();
@@ -274,7 +274,7 @@ describe('CVPage', () => {
     expect(result).toEqual(
       expect.objectContaining({ title, description: expectedDescription }),
     );
-    expect(expectedDescription).toContain("over 12 years'");
+    expect(expectedDescription).toContain(`over 12 years'`);
   });
 
   it('generates a startup image per device', async () => {

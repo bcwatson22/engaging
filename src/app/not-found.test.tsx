@@ -37,7 +37,7 @@ describe('NotFoundPage', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();

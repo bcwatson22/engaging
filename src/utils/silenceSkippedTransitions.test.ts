@@ -44,22 +44,18 @@ describe('isSkippedTransition', () => {
 
   it('ignores another error of the same name', () => {
     expect(
-      isSkippedTransition(new DOMException('Something else', 'AbortError')),
+      isSkippedTransition(new DOMException('Something else', skipped.name)),
     ).toBe(false);
   });
 
   it('ignores an error of another name', () => {
     expect(
-      isSkippedTransition(
-        new DOMException('Transition was skipped', 'NotFoundError'),
-      ),
+      isSkippedTransition(new DOMException(skipped.message, 'NotFoundError')),
     ).toBe(false);
   });
 
   it('ignores anything that is not a DOMException', () => {
-    expect(isSkippedTransition(new Error('Transition was skipped'))).toBe(
-      false,
-    );
+    expect(isSkippedTransition(new Error(skipped.message))).toBe(false);
   });
 });
 

@@ -4,13 +4,18 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import Layout, { type LayoutProps } from './layout';
 
+/* Hoisted, as the font mock that returns it is. */
+const { fontClassName } = vi.hoisted(() => ({
+  fontClassName: 'mockClassName',
+}));
+
 vi.mock(import('next/font/google'), async (importOriginal: Function) => {
   const actual = await importOriginal();
   return {
     ...actual,
     Nunito: vi
       .fn<typeof import('next/font/google').Nunito>()
-      .mockReturnValue({ className: 'mockClassName' } as ReturnType<
+      .mockReturnValue({ className: fontClassName } as ReturnType<
         typeof import('next/font/google').Nunito
       >),
   };
@@ -56,7 +61,7 @@ describe('Layout', () => {
     setup();
 
     expect(document.documentElement).toHaveAttribute('lang', 'en-GB');
-    expect(document.body).toHaveClass('mockClassName');
+    expect(document.body).toHaveClass(fontClassName);
   });
 
   it('offers a way past the navigation', () => {

@@ -24,10 +24,12 @@ const setup = ({ question }: Options = {}, props?: Partial<AskProps>) => ({
   user: userEvent.setup(),
 });
 
-const form = (): HTMLFormElement =>
-  screen
-    .getByRole('textbox', { name: 'Your question' })
-    .closest('form') as HTMLFormElement;
+const title = 'Ask about my work';
+
+const field = (): HTMLElement =>
+  screen.getByRole('textbox', { name: 'Your question' });
+
+const form = (): HTMLFormElement => field().closest('form') as HTMLFormElement;
 
 describe('Ask', () => {
   beforeEach(() => {
@@ -35,7 +37,7 @@ describe('Ask', () => {
   });
 
   describe('on a page of its own', () => {
-    it('has no detectable WCAG A or AA violations', async () => {
+    it('has no detectable WCAG AA violations', async () => {
       const { container } = setup();
 
       await expect(container).toHaveNoViolations();
@@ -44,9 +46,7 @@ describe('Ask', () => {
     it('is a region named for the box', () => {
       setup();
 
-      expect(
-        screen.getByRole('region', { name: 'Ask about my work' }),
-      ).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
     });
 
     it('has no close button, as there is no box to close', () => {
@@ -60,9 +60,7 @@ describe('Ask', () => {
     it('fills the field with a question from the address', () => {
       setup({ question: examples[1] });
 
-      expect(
-        screen.getByRole('textbox', { name: 'Your question' }),
-      ).toHaveValue(examples[1]);
+      expect(field()).toHaveValue(examples[1]);
     });
 
     /* With the island loaded straight away here, the whole round trip works:
@@ -92,7 +90,7 @@ describe('Ask', () => {
         ).showModal(),
       );
 
-    it('has no detectable WCAG A or AA violations', async () => {
+    it('has no detectable WCAG AA violations', async () => {
       const { container } = setup({}, { isDialog: true });
 
       open();
@@ -105,9 +103,7 @@ describe('Ask', () => {
 
       open();
 
-      expect(
-        screen.getByRole('dialog', { name: 'Ask about my work' }),
-      ).toBeVisible();
+      expect(screen.getByRole('dialog', { name: title })).toBeVisible();
     });
 
     /* Light dismiss with no script, where the browser has it; Dialog covers
@@ -145,15 +141,13 @@ describe('Ask', () => {
   it('sends what was typed under the name the ask page reads', () => {
     setup();
 
-    expect(
-      screen.getByRole('textbox', { name: 'Your question' }),
-    ).toHaveAttribute('name', questionField);
+    expect(field()).toHaveAttribute('name', questionField);
   });
 
   /* The service caches answers to exactly these, so a button that sent
      anything else would be paid for on every press. */
   it.each(examples)(
-    'offers "%s" as a button sending exactly that',
+    'offers `%s` as a button sending exactly that',
     (example) => {
       setup();
 
@@ -182,10 +176,14 @@ describe('Ask', () => {
   });
 
   it.each([
-    ['how it is built', /How it's built/, builtWith!.target],
-    ['the CV', /^CV$/, '/cv'],
-    ['the contact page', /Get in touch/, '/contact'],
-  ])('offers a way on to %s', (_, name, href) => {
+    {
+      place: 'how it is built',
+      name: /How it's built/,
+      href: builtWith!.target,
+    },
+    { place: 'the CV', name: /^CV$/, href: '/cv' },
+    { place: 'the contact page', name: /Get in touch/, href: '/contact' },
+  ])('offers a way on to $place', ({ name, href }) => {
     setup();
 
     expect(

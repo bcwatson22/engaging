@@ -17,13 +17,15 @@ const Wanted = () => {
 /* Stands in for the page's own Escape handlers, such as the portrait's. */
 const onKeyDown = vi.fn<(event: KeyboardEvent) => void>();
 
+const title = 'Ask about my work';
+
 /* Shaped like Ask's: a heading naming the dialog, a close button first, as
    the browser would focus by itself, then the field. */
 const setup = () => {
   const view = render(
     <Box>
       <Dialog labelledBy="heading">
-        <h2 id="heading">Ask about my work</h2>
+        <h2 id="heading">{title}</h2>
         <button type="button">Close</button>
         <label htmlFor="field">Your question</label>
         <Field id="field" />
@@ -44,6 +46,9 @@ const setup = () => {
   };
 };
 
+const field = (): HTMLElement =>
+  screen.getByRole('textbox', { name: 'Your question' });
+
 const wanted = () => screen.getByRole('status', { name: 'Wanted' });
 
 describe('Dialog', () => {
@@ -56,7 +61,7 @@ describe('Dialog', () => {
     document.removeEventListener('keydown', onKeyDown);
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container, open } = setup();
 
     open();
@@ -69,9 +74,7 @@ describe('Dialog', () => {
 
     open();
 
-    expect(
-      screen.getByRole('dialog', { name: 'Ask about my work' }),
-    ).toBeVisible();
+    expect(screen.getByRole('dialog', { name: title })).toBeVisible();
   });
 
   /* The id the prompt's invoker command points at. */
@@ -103,9 +106,7 @@ describe('Dialog', () => {
 
     open();
 
-    expect(
-      screen.getByRole('textbox', { name: 'Your question' }),
-    ).toHaveFocus();
+    expect(field()).toHaveFocus();
   });
 
   it('leaves focus alone as it closes', () => {
@@ -134,9 +135,7 @@ describe('Dialog', () => {
     const { dialog, open, user } = setup();
 
     open();
-    await user.click(
-      screen.getByRole('heading', { name: 'Ask about my work' }),
-    );
+    await user.click(screen.getByRole('heading', { name: title }));
 
     expect(dialog).toHaveAttribute('open');
   });
@@ -147,7 +146,7 @@ describe('Dialog', () => {
     const { open } = setup();
 
     open();
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Your question' }), {
+    fireEvent.keyDown(field(), {
       key: 'Escape',
     });
 
@@ -158,7 +157,7 @@ describe('Dialog', () => {
     const { open } = setup();
 
     open();
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Your question' }), {
+    fireEvent.keyDown(field(), {
       key: 'a',
     });
 

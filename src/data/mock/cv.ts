@@ -3,8 +3,7 @@ import type { CV } from '../types/cv';
 export const mockCV: CV = {
   meta: {
     title: 'Billy Watson',
-    description:
-      "Creative, personable and collaborative Front End Engineer with over {{experience}} years' experience including Next, Node, React (+ Native) and TypeScript.",
+    description: `Creative, personable and collaborative Front End Engineer with over {{experience}} years' experience including Next, Node, React (+ Native) and TypeScript.`,
     keywords: [
       'Billy Watson',
       'Engaging Engineering',
@@ -24,8 +23,7 @@ export const mockCV: CV = {
   logoDarkBackground: {
     url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2lwgbp33vv706mhpi2qr6yu',
   },
-  intro:
-    "A creative, responsible, motivated Front End Engineer from the Peak District with {{experience}} years' experience including React (+ Native), Next, Node and TypeScript.\n\nI've worked in both agency and client side roles, and graduated with a 1st from Leeds Met University. My interests include scuba diving and mountain biking.",
+  intro: `A creative, responsible, motivated Front End Engineer from the Peak District with {{experience}} years' experience including React (+ Native), Next, Node and TypeScript.\n\nI've worked in both agency and client side roles, and graduated with a 1st from Leeds Met University. My interests include scuba diving and mountain biking.`,
   address: {
     streetAddress: '20 Perigree Road',
     locality: 'Sheffield',
@@ -147,7 +145,7 @@ export const mockCV: CV = {
           capacity: 'Permanent',
           bullets: [
             'Promoted to lead role after building out multi-faceted team of different seniority',
-            "Mentored and line-managed whole team; mapping objectives and running 1-2-1's",
+            `Mentored and line-managed whole team; mapping objectives and running 1-2-1's`,
             'Honed bleeding edge agency tech stack - Next, TypeScript, Node, Sass and Jest',
             'Embraced GraphQL, using it in headless instances of Shopify and Contentful',
             'Introduced modern unit testing with Jest // React Testing Library for code confidence',
@@ -164,7 +162,7 @@ export const mockCV: CV = {
             'Headhunted for senior role at service design agency after relocation to Manchester',
             'Introduced ES6+, TypeScript, React and React Native as well as GSAP and Webpack',
             'Implemented advanced React concepts like custom hooks, context and suspense',
-            "Expanded agency's expertise into mobile via creation of a TypeScript React Native app",
+            `Expanded agency's expertise into mobile via creation of a TypeScript React Native app`,
             'Turbocharged performance and SEO of agency website utilising Next and SSR',
             'Developed Alexa app with Node and Lamba, led agency’s official Alexa certification',
             'Championed the PWA, leveraging advantages with an offline-capable Vue project',
@@ -188,7 +186,7 @@ export const mockCV: CV = {
             'In-house JavaScript expert at major ISP whose site receives millions of hits per year',
             'Mentored placement student during project to rebuild Service Status in React',
             'Introduced unit testing using Mocha and Chai, used Selenium for functional testing',
-            "Rebuilt old Grunt build stack in Gulp, saving the department 3 day's dev time per year",
+            `Rebuilt old Grunt build stack in Gulp, saving the department 3 day's dev time per year`,
             'Developed new prototype Member Centre in Angular after conducting user testing',
             'Completed code reviews for entire department to encourage clean, manageable code',
           ],
@@ -244,8 +242,7 @@ export const mockCV: CV = {
       ],
     },
   ],
-  skills:
-    "Through my wealth of experience - across agency, in-house and freelance roles - I've gained a vast array of skillsets and expertise in a range of web and native technologies. I specialise in JavaScript and have thorough experience of using modern techniques and frameworks including React, Vue and Angular; but also have the thirst and drive to learn new skills and develop my knowledge to stay at the cutting edge.\n\nAs a T-shaped engineer, I value collaboration with members of the wider project team across different disciplines. Having experience of leading teams and mentoring other engineers, I also find the management side of the job really rewarding, while at the same time cherishing the technical challenge of being an expert engineer. I am passionate about usability and accessibility and how these enhance UX. I am also highly skilled in using creative software including Figma, Sketch and Photoshop.",
+  skills: `Through my wealth of experience - across agency, in-house and freelance roles - I've gained a vast array of skillsets and expertise in a range of web and native technologies. I specialise in JavaScript and have thorough experience of using modern techniques and frameworks including React, Vue and Angular; but also have the thirst and drive to learn new skills and develop my knowledge to stay at the cutting edge.\n\nAs a T-shaped engineer, I value collaboration with members of the wider project team across different disciplines. Having experience of leading teams and mentoring other engineers, I also find the management side of the job really rewarding, while at the same time cherishing the technical challenge of being an expert engineer. I am passionate about usability and accessibility and how these enhance UX. I am also highly skilled in using creative software including Figma, Sketch and Photoshop.`,
   qualifications: [
     {
       institution: 'Leeds Metropolitan University',

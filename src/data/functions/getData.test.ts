@@ -21,6 +21,7 @@ vi.mock('next/cache', () => ({
 }));
 
 const key = 'homes';
+const noData = `${emptyMessage} ${key}`;
 const mockFallback = { key: 'value' };
 
 type Options = {
@@ -90,7 +91,7 @@ describe('getData', () => {
     expect(console.error).toHaveBeenNthCalledWith(
       1,
       errorMessage,
-      new Error(`${emptyMessage} ${key}`),
+      new Error(noData),
     );
   });
 
@@ -101,7 +102,7 @@ describe('getData', () => {
     expect(console.error).toHaveBeenNthCalledWith(
       1,
       errorMessage,
-      new Error(`${emptyMessage} ${key}`),
+      new Error(noData),
     );
   });
 });

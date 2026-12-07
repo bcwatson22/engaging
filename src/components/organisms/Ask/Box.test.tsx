@@ -61,10 +61,12 @@ describe('Box', () => {
 
   /* From the address, on the /ask page. */
   it('starts the question with the one it was given', () => {
-    setup({ question: 'What does the Go worker render?' });
+    const question = 'What does the Go worker render?';
+
+    setup({ question });
 
     expect(screen.getByRole('status', { name: 'Question' })).toHaveTextContent(
-      'What does the Go worker render?',
+      question,
     );
   });
 

@@ -5,9 +5,14 @@ import { Box, useBox } from './Box';
 import { Loader, type LoaderProps } from './Loader';
 
 /* The island itself is tested on its own. Here it only has to show that it
-   loaded. */
+   loaded. Hoisted with the mock below, which can't reach anything declared
+   after it. */
+const { loaded } = vi.hoisted(() => ({ loaded: 'The answer' }));
+
+const headFor = 'Head for the prompt';
+
 vi.mock('./Answer', () => ({
-  Answer: () => <p>The answer</p>,
+  Answer: () => <p>{loaded}</p>,
 }));
 
 /* Stands in for the prompt: what tells the Box the answer will be wanted. */
@@ -16,7 +21,7 @@ const Want = () => {
 
   return (
     <button type="button" onClick={want}>
-      Head for the prompt
+      {headFor}
     </button>
   );
 };
@@ -39,7 +44,7 @@ describe('Loader', () => {
   it('loads nothing until the answer is wanted', () => {
     setup();
 
-    expect(screen.queryByText('The answer')).not.toBeInTheDocument();
+    expect(screen.queryByText(loaded)).not.toBeInTheDocument();
   });
 
   /* Mounted before the box opens, so its download and first render are
@@ -47,16 +52,14 @@ describe('Loader', () => {
   it('loads the answer once it is wanted', async () => {
     const { user } = setup();
 
-    await user.click(
-      screen.getByRole('button', { name: 'Head for the prompt' }),
-    );
+    await user.click(screen.getByRole('button', { name: headFor }));
 
-    expect(await screen.findByText('The answer')).toBeInTheDocument();
+    expect(await screen.findByText(loaded)).toBeInTheDocument();
   });
 
   it('loads the answer straight away where it is eager', async () => {
     setup({ isEager: true });
 
-    expect(await screen.findByText('The answer')).toBeInTheDocument();
+    expect(await screen.findByText(loaded)).toBeInTheDocument();
   });
 });

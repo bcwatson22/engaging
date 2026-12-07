@@ -14,6 +14,8 @@ type Options = {
 
 const question = 'What does the Go worker render?';
 
+const firstLine = 'First line';
+
 /* Stops jsdom attempting the GET when nothing takes the submit, which it
    reports as not implemented. */
 const onSubmit = vi.fn<(event: SubmitEvent) => void>((event) =>
@@ -32,6 +34,9 @@ const Island = ({ send }: { send: Send }) => {
   return null;
 };
 
+const textbox = (): HTMLTextAreaElement =>
+  screen.getByRole('textbox', { name: 'Your question' });
+
 const setup = (options?: Partial<Options>, props?: Partial<FieldProps>) => {
   const { isLoaded }: Options = { isLoaded: true, ...options };
   const send = vi.fn<Send>();
@@ -47,9 +52,7 @@ const setup = (options?: Partial<Options>, props?: Partial<FieldProps>) => {
   );
 
   return {
-    field: screen.getByRole('textbox', {
-      name: 'Your question',
-    }) as HTMLTextAreaElement,
+    field: textbox(),
     send,
     user: userEvent.setup(),
   };
@@ -86,9 +89,7 @@ describe('Field', () => {
       </Box>,
     );
 
-    expect(screen.getByRole('textbox', { name: 'Your question' })).toHaveValue(
-      question,
-    );
+    expect(textbox()).toHaveValue(question);
   });
 
   it('sends on Enter', async () => {
@@ -102,10 +103,10 @@ describe('Field', () => {
   it('makes a new line on Shift+Enter', async () => {
     const { user, field, send } = setup();
 
-    await user.type(field, 'First line{Shift>}{Enter}{/Shift}');
+    await user.type(field, `${firstLine}{Shift>}{Enter}{/Shift}`);
 
     expect(send).not.toHaveBeenCalled();
-    expect(field).toHaveValue('First line\n');
+    expect(field).toHaveValue(`${firstLine}\n`);
   });
 
   /* Before the island has loaded, Enter would send the form off to /ask,
@@ -113,10 +114,10 @@ describe('Field', () => {
   it('makes a new line on Enter until the answer has loaded', async () => {
     const { user, field } = setup({ isLoaded: false });
 
-    await user.type(field, 'First line{Enter}');
+    await user.type(field, `${firstLine}{Enter}`);
 
     expect(onSubmit).not.toHaveBeenCalled();
-    expect(field).toHaveValue('First line\n');
+    expect(field).toHaveValue(`${firstLine}\n`);
   });
 
   /* An input method composing a character uses Enter to accept it, which

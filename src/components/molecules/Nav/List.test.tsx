@@ -1,4 +1,4 @@
-import { getDirection, isCurrent } from './List';
+import { getDirection, isCurrent, regeneratedHome } from './List';
 
 const setup = (pathname: string | null, target: string): boolean =>
   isCurrent(pathname, target);
@@ -9,14 +9,14 @@ describe('isCurrent', () => {
   });
 
   it('matches home on a regenerated home page', () => {
-    expect(setup('/index', '/')).toBe(true);
+    expect(setup(regeneratedHome, '/')).toBe(true);
   });
 
-  it("doesn't match another route on a regenerated home page", () => {
-    expect(setup('/index', '/cv')).toBe(false);
+  it(`doesn't match another route on a regenerated home page`, () => {
+    expect(setup(regeneratedHome, '/cv')).toBe(false);
   });
 
-  it("doesn't match home anywhere else", () => {
+  it(`doesn't match home anywhere else`, () => {
     expect(setup('/contact', '/')).toBe(false);
   });
 
@@ -28,7 +28,7 @@ describe('isCurrent', () => {
     expect(setup('/cv/download', '/cv')).toBe(true);
   });
 
-  it("doesn't match a route that only shares a prefix", () => {
+  it(`doesn't match a route that only shares a prefix`, () => {
     expect(setup('/cvs', '/cv')).toBe(false);
   });
 

@@ -68,15 +68,22 @@ const setup = ({
 const sliderFor = (label: string): HTMLElement =>
   screen.getByRole('slider', { name: new RegExp(`^${label}\\b`, 'i') });
 
-const snippet = (): string => {
-  const block = screen
+/* The start of a setting's line, there only once it differs from the
+   default. */
+const speedLine = 'speed:';
+
+const colorLine = `color: '${initialColor}'`;
+
+/* The snippet, told apart from the page's other code by what it imports. */
+const snippetBlock = (): Element | undefined =>
+  screen
     .getAllByRole('code')
     .find((element) => element.textContent?.includes('createField'));
 
-  return Array.from(block?.querySelectorAll('[data-shown="true"]') ?? [])
+const snippet = (): string =>
+  Array.from(snippetBlock()?.querySelectorAll('[data-shown="true"]') ?? [])
     .map((row) => row.textContent)
     .join('\n');
-};
 
 const drag = (label: string, value: number): void => {
   fireEvent.change(sliderFor(label), { target: { value: String(value) } });
@@ -88,7 +95,7 @@ describe('Motes', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();
@@ -202,11 +209,11 @@ describe('Motes', () => {
   });
 
   describe('the snippet', () => {
-    it('shows only the colour when nothing has been changed', () => {
+    it('renders only the colour when nothing has been changed', () => {
       setup();
 
-      expect(snippet()).toContain(`color: '${initialColor}'`);
-      expect(snippet()).not.toContain('speed:');
+      expect(snippet()).toContain(colorLine);
+      expect(snippet()).not.toContain(speedLine);
     });
 
     it('adds a setting once it differs from the default', async () => {
@@ -221,11 +228,8 @@ describe('Motes', () => {
       setup();
 
       const row = Array.from(
-        screen
-          .getAllByRole('code')
-          .find((element) => element.textContent?.includes('createField'))
-          ?.querySelectorAll('[data-shown="false"]') ?? [],
-      ).find((hidden) => hidden.textContent?.includes('speed:'));
+        snippetBlock()?.querySelectorAll('[data-shown="false"]') ?? [],
+      ).find((hidden) => hidden.textContent?.includes(speedLine));
 
       expect(row).toBeInTheDocument();
       expect(row).toHaveAttribute('aria-hidden', 'true');
@@ -237,7 +241,7 @@ describe('Motes', () => {
       drag('Speed', speed);
       drag('Speed', defaults.speed);
 
-      expect(snippet()).not.toContain('speed:');
+      expect(snippet()).not.toContain(speedLine);
     });
   });
 
@@ -249,7 +253,7 @@ describe('Motes', () => {
 
       await user.click(screen.getByRole('button', { name: /reset/i }));
 
-      expect(snippet()).not.toContain('speed:');
+      expect(snippet()).not.toContain(speedLine);
     });
   });
 
@@ -409,7 +413,7 @@ describe('Motes', () => {
       expect(initialValues.count).toBe(1600);
     });
 
-    it('shows the demo count, so a copied snippet matches the stage', () => {
+    it('renders the demo count, so a copied snippet matches the stage', () => {
       const line = linesFor(initialColor, initialValues).find(
         ({ key }) => key === 'count',
       );
@@ -417,7 +421,7 @@ describe('Motes', () => {
       expect(line).toMatchObject({ text: '  count: 1600,', shown: true });
     });
 
-    it('shows a line once its setting differs', () => {
+    it('renders a line once its setting differs', () => {
       const line = linesFor(initialColor, { ...initialValues, count }).find(
         ({ key }) => key === 'count',
       );
@@ -438,8 +442,8 @@ describe('Motes', () => {
     it('omits anything left at its default', () => {
       const result = snippetFor(initialColor, initialValues);
 
-      expect(result).toContain(`color: '${initialColor}'`);
-      expect(result).not.toContain('speed:');
+      expect(result).toContain(colorLine);
+      expect(result).not.toContain(speedLine);
     });
 
     it('includes anything that differs', () => {

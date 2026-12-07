@@ -17,6 +17,8 @@ type SetupOptions = {
 
 const initial: Record<Name, string> = { name: '', code: '' };
 const patternMessage = 'Enter a code of four capital letters.';
+const pattern = '[A-Z]{4}';
+const fullName = 'Ada Lovelace';
 
 /* Controls carrying real constraints, so their validity is the browser's
    own rather than something the test asserts. */
@@ -27,7 +29,7 @@ const buildControls = (): Record<Name, Control> => {
 
   const code = document.createElement('input');
   code.type = 'text';
-  code.pattern = '[A-Z]{4}';
+  code.pattern = pattern;
 
   document.body.append(name, code);
 
@@ -93,7 +95,7 @@ describe('errorFor', () => {
   const control = (value: string): Control => {
     const input = document.createElement('input');
     input.required = true;
-    input.pattern = '[A-Z]{4}';
+    input.pattern = pattern;
     input.value = value;
 
     return input;
@@ -103,7 +105,7 @@ describe('errorFor', () => {
     expect(errorFor(control('ABCD'))).toBe('');
   });
 
-  it("gives the browser's own message for what is wrong", () => {
+  it(`gives the browser's own message for what is wrong`, () => {
     const empty = control('');
 
     expect(errorFor(empty)).toBe(empty.validationMessage);
@@ -115,7 +117,7 @@ describe('errorFor', () => {
     expect(errorFor(control('abcd'), patternMessage)).toBe(patternMessage);
   });
 
-  it("falls back to the browser's message for a pattern with none", () => {
+  it(`falls back to the browser's message for a pattern with none`, () => {
     const wrong = control('abcd');
 
     expect(errorFor(wrong)).toBe(wrong.validationMessage);
@@ -149,9 +151,9 @@ describe('useForm', () => {
     it('keeps what is typed', () => {
       const { result, type } = setup();
 
-      type('name', 'Ada Lovelace');
+      type('name', fullName);
 
-      expect(result.current.values.name).toBe('Ada Lovelace');
+      expect(result.current.values.name).toBe(fullName);
     });
   });
 
@@ -218,7 +220,7 @@ describe('useForm', () => {
     it('passes a form with nothing wrong', () => {
       const { type, validate } = setup();
 
-      type('name', 'Ada Lovelace');
+      type('name', fullName);
 
       expect(validate()).toBe(true);
     });
@@ -246,7 +248,7 @@ describe('useForm', () => {
       const { result, type, validate } = setup();
 
       validate();
-      type('name', 'Ada Lovelace');
+      type('name', fullName);
 
       expect(result.current.errors.name).toBe('');
     });
@@ -264,7 +266,7 @@ describe('useForm', () => {
     it('skips a field that is right on its way to one that is wrong', () => {
       const { type, controls, validate } = setup();
 
-      type('name', 'Ada Lovelace');
+      type('name', fullName);
       type('code', 'abcd');
       validate();
 
@@ -292,11 +294,11 @@ describe('useForm', () => {
     it('marks the fields it named', () => {
       const { result } = setup();
 
-      act(() => result.current.reject(['code'], 'That code is taken.'));
+      const taken = 'That code is taken.';
 
-      expect(result.current.errors).toStrictEqual({
-        code: 'That code is taken.',
-      });
+      act(() => result.current.reject(['code'], taken));
+
+      expect(result.current.errors).toStrictEqual({ code: taken });
     });
   });
 
@@ -304,7 +306,7 @@ describe('useForm', () => {
     it('puts back the values it started with', () => {
       const { result, type } = setup();
 
-      type('name', 'Ada Lovelace');
+      type('name', fullName);
       act(() => result.current.reset());
 
       expect(result.current.values).toStrictEqual(initial);

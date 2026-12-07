@@ -42,6 +42,8 @@ const readme = {
   url: `${citationRepoPrefix}engaging-worker#readme`,
 };
 const cv = { title: 'CV', url: `${domainName}/cv` };
+const headingId = 'ask-heading';
+const another = 'Something else?';
 
 const deferred = (): Deferred => {
   let resolve = (): void => undefined;
@@ -100,8 +102,8 @@ const setup = (options?: Partial<SetupOptions>) => {
 
   const wrapper = ({ children }: { children: ReactNode }) => (
     <Box>
-      <Dialog labelledBy="ask-heading">
-        <h2 id="ask-heading">Ask about my work</h2>
+      <Dialog labelledBy={headingId}>
+        <h2 id={headingId}>Ask about my work</h2>
         <Form>
           <label htmlFor="ask-field">Your question</label>
           <Field id="ask-field" />
@@ -154,20 +156,23 @@ const setup = (options?: Partial<SetupOptions>) => {
 
 describe('isAllowed', () => {
   it.each([
-    ['this site', `${domainName}/cv`],
-    ['this site without www', 'https://engaging.engineering/cv'],
-    ["one of Billy's repositories", readme.url],
-  ])('allows a link to %s', (_, url) => {
+    { place: 'this site', url: cv.url },
+    { place: 'this site without www', url: 'https://engaging.engineering/cv' },
+    { place: `one of Billy's repositories`, url: readme.url },
+  ])('allows a link to $place', ({ url }) => {
     expect(isAllowed(url)).toBe(true);
   });
 
   it.each([
-    ['another site', 'https://example.com/cv'],
-    ["someone else's repository", 'https://github.com/someone/engaging'],
-    ['this site over http', 'http://engaging.engineering/cv'],
-    ['a script', 'javascript:alert(1)'],
-    ['something that is not an address', 'not a url'],
-  ])('refuses a link to %s', (_, url) => {
+    { place: 'another site', url: 'https://example.com/cv' },
+    {
+      place: `someone else's repository`,
+      url: 'https://github.com/someone/engaging',
+    },
+    { place: 'this site over http', url: 'http://engaging.engineering/cv' },
+    { place: 'a script', url: 'javascript:alert(1)' },
+    { place: 'something that is not an address', url: 'not a url' },
+  ])('refuses a link to $place', ({ url }) => {
     expect(isAllowed(url)).toBe(false);
   });
 });
@@ -302,7 +307,7 @@ describe('useAsk', () => {
     it('is declined once done with no source', async () => {
       const { result, ask } = setup({
         result: streamOf([
-          { type: 'delta', text: "That isn't in my CV or READMEs." },
+          { type: 'delta', text: `That isn't in my CV or READMEs.` },
           { type: 'done' },
         ]),
       });
@@ -348,12 +353,13 @@ describe('useAsk', () => {
        arrived before it, sources included, belonged to an answer that no
        longer exists. */
     it('starts again from nothing on a reset', async () => {
+      const retried = 'A second try.';
       const { result, ask } = setup({
         result: streamOf([
           { type: 'delta', text: 'A first try.' },
           { type: 'citation', ...readme },
           { type: 'reset' },
-          { type: 'delta', text: 'A second try.' },
+          { type: 'delta', text: retried },
           { type: 'done' },
         ]),
       });
@@ -361,7 +367,7 @@ describe('useAsk', () => {
       await ask();
 
       await waitFor(() => expect(result.current.outcome).toBe('declined'));
-      expect(result.current.text).toBe('A second try.');
+      expect(result.current.text).toBe(retried);
       expect(result.current.citations).toEqual([]);
     });
 
@@ -416,7 +422,7 @@ describe('useAsk', () => {
 
       vi.mocked(sendAsk).mockResolvedValue({ outcome: 'failed' });
       await user.clear(textarea);
-      await ask('Something else?');
+      await ask(another);
 
       await waitFor(() => expect(result.current.outcome).toBe('failed'));
       expect(result.current.text).toBe('');
@@ -437,7 +443,7 @@ describe('useAsk', () => {
 
       await ask();
       await user.clear(textarea);
-      await ask('Something else?');
+      await ask(another);
       await act(async () => gate.resolve());
 
       await waitFor(() => expect(result.current.outcome).toBe('answered'));
@@ -463,7 +469,7 @@ describe('useAsk', () => {
       await ask();
       await waitFor(() => expect(result.current.text).toBe('Old'));
       await user.clear(textarea);
-      await ask('Something else?');
+      await ask(another);
       await act(async () => gate.resolve());
 
       expect(result.current.outcome).toBe('disabled');

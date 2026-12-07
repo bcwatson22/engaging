@@ -148,113 +148,115 @@ describe('getStatus', () => {
      into the page is worse than saying the status could not be read. */
   describe('rejects a response it does not recognise', () => {
     it.each([
-      ['a string', 'nope'],
-      ['null', null],
-      ['no artifacts', { queue: status.queue, integrity: status.integrity }],
-      [
-        'no queue',
-        { artifacts: status.artifacts, integrity: status.integrity },
-      ],
-
-      [
-        'a sweep of the wrong shape',
-        {
+      { label: 'a string', body: 'nope' },
+      { label: 'null', body: null },
+      {
+        label: 'no artifacts',
+        body: { queue: status.queue, integrity: status.integrity },
+      },
+      {
+        label: 'no queue',
+        body: { artifacts: status.artifacts, integrity: status.integrity },
+      },
+      {
+        label: 'a sweep of the wrong shape',
+        body: {
           artifacts: status.artifacts,
           integrity: status.integrity,
           links: { at: 'now' },
           queue: status.queue,
         },
-      ],
-      [
-        'a sweep problem that is null',
-        {
+      },
+      {
+        label: 'a sweep problem that is null',
+        body: {
           artifacts: status.artifacts,
           integrity: status.integrity,
           links: { at: 'now', checked: 1, problems: [null] },
           queue: status.queue,
         },
-      ],
-      [
-        'a sweep problem of the wrong shape',
-        {
+      },
+      {
+        label: 'a sweep problem of the wrong shape',
+        body: {
           artifacts: status.artifacts,
           integrity: status.integrity,
           links: { at: 'now', checked: 1, problems: [{ url: 1 }] },
           queue: status.queue,
         },
-      ],
-      [
-        'a sweep that is not an object',
-        {
+      },
+      {
+        label: 'a sweep that is not an object',
+        body: {
           artifacts: status.artifacts,
           integrity: status.integrity,
           links: 'fine',
           queue: status.queue,
         },
-      ],
-      [
-        'integrity that is not an object at all',
-        {
+      },
+      {
+        label: 'integrity that is not an object at all',
+        body: {
           artifacts: status.artifacts,
           integrity: 'fine',
           queue: status.queue,
         },
-      ],
-      [
-        'a check of the wrong shape',
-        {
+      },
+      {
+        label: 'a check of the wrong shape',
+        body: {
           artifacts: status.artifacts,
           integrity: { 'cv-pdf': { at: 'now' }, 'startup-images': null },
           queue: status.queue,
         },
-      ],
-      [
-        'a check that is not an object',
-        {
+      },
+      {
+        label: 'a check that is not an object',
+        body: {
           artifacts: status.artifacts,
           integrity: { 'cv-pdf': 'fine', 'startup-images': null },
           queue: status.queue,
         },
-      ],
-      [
-        'a missing artifact',
-        { artifacts: { 'cv-pdf': null }, queue: status.queue },
-      ],
-      [
-        'an artifact that is not a list',
-        {
+      },
+      {
+        label: 'a missing artifact',
+        body: { artifacts: { 'cv-pdf': null }, queue: status.queue },
+      },
+      {
+        label: 'an artifact that is not a list',
+        body: {
           artifacts: { 'cv-pdf': record, 'startup-images': [] },
           integrity: status.integrity,
           queue: status.queue,
         },
-      ],
-      [
-        'a history entry that is not an object',
-        {
+      },
+      {
+        label: 'a history entry that is not an object',
+        body: {
           artifacts: { 'cv-pdf': ['nope'], 'startup-images': [] },
           integrity: status.integrity,
           queue: status.queue,
         },
-      ],
-      [
-        'a history entry that is null',
-        {
+      },
+      {
+        label: 'a history entry that is null',
+        body: {
           artifacts: { 'cv-pdf': [null], 'startup-images': [] },
           integrity: status.integrity,
           queue: status.queue,
         },
-      ],
-      [
-        'a record missing what the render cost',
-        {
+      },
+      {
+        label: 'a record missing what the render cost',
+        body: {
           artifacts: {
             'cv-pdf': [{ at: 'now', result: 'x' }],
             'startup-images': [],
           },
           queue: status.queue,
         },
-      ],
-    ])('%s', async (_label, body) => {
+      },
+    ])('$label', async ({ body }) => {
       setup({ body });
 
       await expect(getStatus()).resolves.toBeNull();

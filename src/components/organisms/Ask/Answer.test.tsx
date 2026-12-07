@@ -79,15 +79,42 @@ const setup = (options?: Partial<SetupOptions>) => {
 
 const answer = () => screen.getByRole('region', { name: question });
 
+const twoSources = 'Answer ready, 2 sources.';
+
 describe('announcementFor', () => {
   it.each([
-    ['nothing before anything is asked', 'idle', 0, ''],
-    ['that it is working', 'streaming', 0, 'Finding an answer…'],
-    ['how many sources there are', 'answered', 2, 'Answer ready, 2 sources.'],
-    ['one source as one', 'answered', 1, 'Answer ready, 1 source.'],
-    ['why there was no answer', 'declined', 0, messages.declined],
-    ['a failure', 'failed', 0, messages.failed],
-  ] as const)('says %s', (_, outcome, sources, said) => {
+    {
+      what: 'nothing before anything is asked',
+      outcome: 'idle',
+      sources: 0,
+      said: '',
+    },
+    {
+      what: 'that it is working',
+      outcome: 'streaming',
+      sources: 0,
+      said: 'Finding an answer…',
+    },
+    {
+      what: 'how many sources there are',
+      outcome: 'answered',
+      sources: 2,
+      said: twoSources,
+    },
+    {
+      what: 'one source as one',
+      outcome: 'answered',
+      sources: 1,
+      said: 'Answer ready, 1 source.',
+    },
+    {
+      what: 'why there was no answer',
+      outcome: 'declined',
+      sources: 0,
+      said: messages.declined,
+    },
+    { what: 'a failure', outcome: 'failed', sources: 0, said: messages.failed },
+  ] as const)('says $what', ({ outcome, sources, said }) => {
     expect(announcementFor(outcome, sources)).toBe(said);
   });
 });
@@ -97,7 +124,7 @@ describe('Answer', () => {
     vi.clearAllMocks();
   });
 
-  it('has no detectable WCAG A or AA violations once answered', async () => {
+  it('has no detectable WCAG AA violations once answered', async () => {
     const { container, ask } = setup();
 
     await ask();
@@ -106,7 +133,7 @@ describe('Answer', () => {
     await expect(container).toHaveNoViolations();
   });
 
-  it('shows nothing before anything is asked', () => {
+  it('renders nothing before anything is asked', () => {
     setup();
 
     expect(screen.queryByRole('region')).not.toBeInTheDocument();
@@ -122,7 +149,7 @@ describe('Answer', () => {
     ).toBeVisible();
   });
 
-  it('shows the answer as formatted text', async () => {
+  it('renders the answer as formatted text', async () => {
     const { ask } = setup();
 
     await ask();
@@ -154,9 +181,7 @@ describe('Answer', () => {
     await ask();
 
     await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent(
-        'Answer ready, 2 sources.',
-      ),
+      expect(screen.getByRole('status')).toHaveTextContent(twoSources),
     );
   });
 
@@ -186,19 +211,20 @@ describe('Answer', () => {
   });
 
   it('drops the placeholder once words arrive, while still busy', async () => {
+    const partial = 'Partly there';
     let release = (): void => undefined;
     const wait = new Promise<void>((resolve) => {
       release = resolve;
     });
     const { ask } = setup({
       result: streamOf(
-        [{ type: 'delta', text: 'Partly there' }, { type: 'done' }],
+        [{ type: 'delta', text: partial }, { type: 'done' }],
         wait,
       ),
     });
 
     await ask();
-    await within(answer()).findByText('Partly there');
+    await within(answer()).findByText(partial);
 
     const body = answer().querySelector('[aria-busy]');
 
@@ -211,7 +237,7 @@ describe('Answer', () => {
   it('explains an answer with no source, rather than listing none', async () => {
     const { ask } = setup({
       result: streamOf([
-        { type: 'delta', text: "That isn't in my CV or READMEs." },
+        { type: 'delta', text: `That isn't in my CV or READMEs.` },
         { type: 'done' },
       ]),
     });
@@ -223,11 +249,11 @@ describe('Answer', () => {
   });
 
   it.each([
-    ['limited', { outcome: 'limited' }],
-    ['disabled', { outcome: 'disabled' }],
-    ['failed', { outcome: 'failed' }],
-  ] as const)('explains an answer that was %s', async (outcome, result) => {
-    const { ask } = setup({ result });
+    { outcome: 'limited' },
+    { outcome: 'disabled' },
+    { outcome: 'failed' },
+  ] as const)('explains an answer that was $outcome', async ({ outcome }) => {
+    const { ask } = setup({ result: { outcome } });
 
     await ask();
 

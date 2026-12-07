@@ -28,6 +28,7 @@ const defaultScrollTrigger: UseScrollTrigger = {
 
 const { company, logo, city } = mockCV.gigs[0];
 const mockSectionId = 'mockSectionId';
+const logoName = `${company} logo`;
 
 const defaultProps: CompanyProps = {
   company,
@@ -107,15 +108,13 @@ describe('Company', () => {
     it('renders an image if defined', () => {
       setup();
 
-      expect(
-        screen.getByRole('img', { name: `${company} logo` }),
-      ).toHaveAttribute(
+      expect(screen.getByRole('img', { name: logoName })).toHaveAttribute(
         'src',
         expect.stringContaining(encodeURIComponent(logo.url)),
       );
     });
 
-    it("doesn't render an image if undefined", () => {
+    it(`doesn't render an image if undefined`, () => {
       setup(
         {},
         {
@@ -124,7 +123,7 @@ describe('Company', () => {
       );
 
       expect(
-        screen.queryByRole('img', { name: `${company} logo` }),
+        screen.queryByRole('img', { name: logoName }),
       ).not.toBeInTheDocument();
     });
   });

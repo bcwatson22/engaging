@@ -6,6 +6,12 @@ import { dialogId, examples } from '@/constants/ask';
 
 import { Prompt } from './Prompt';
 
+/* What a browser with invoker commands has on its buttons, and what the
+   prompt looks for. */
+const invokerProperty = 'commandForElement';
+
+const boxName = 'The box';
+
 type Options = {
   hasInvokers?: boolean;
 };
@@ -18,7 +24,7 @@ const Target = () => {
   return (
     <>
       <output aria-label="Wanted">{String(isWanted)}</output>
-      <dialog ref={dialogRef} aria-label="The box" />
+      <dialog ref={dialogRef} aria-label={boxName} />
     </>
   );
 };
@@ -27,7 +33,7 @@ const setup = ({ hasInvokers = false }: Options = {}) => {
   /* jsdom has no invoker commands, so a browser that has them is one where
      the prototype says so. */
   if (hasInvokers)
-    Object.defineProperty(HTMLButtonElement.prototype, 'commandForElement', {
+    Object.defineProperty(HTMLButtonElement.prototype, invokerProperty, {
       configurable: true,
       value: null,
     });
@@ -46,17 +52,19 @@ const setup = ({ hasInvokers = false }: Options = {}) => {
   };
 };
 
-const prompt = () => screen.getByRole('button', { name: 'Ask about my work' });
+const name = 'Ask about my work';
+
+const prompt = () => screen.getByRole('button', { name });
 
 const wanted = () => screen.getByRole('status', { name: 'Wanted' });
 
 describe('Prompt', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    Reflect.deleteProperty(HTMLButtonElement.prototype, 'commandForElement');
+    Reflect.deleteProperty(HTMLButtonElement.prototype, invokerProperty);
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();
@@ -79,7 +87,9 @@ describe('Prompt', () => {
   it('is named for what it does, not for the example showing', () => {
     setup();
 
-    expect(prompt()).toHaveAccessibleName('Ask about my work');
+    /* By role alone: finding it by name would make this pass whatever
+       the name was. */
+    expect(screen.getByRole('button')).toHaveAccessibleName(name);
   });
 
   /* The server's markup is what the integrity check hashes and the splash
@@ -119,7 +129,7 @@ describe('Prompt', () => {
     await user.click(prompt());
 
     expect(showModal).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('dialog', { name: 'The box' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: boxName })).toBeVisible();
   });
 
   it('leaves opening to the browser where it has invoker commands', async () => {

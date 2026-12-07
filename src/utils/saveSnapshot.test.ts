@@ -24,6 +24,7 @@ const mockCV = { id: 'cv-id' };
 
 const endpoint = 'https://example.com/graphql';
 const token = 'mock-token';
+const noHomes = 'No homes returned';
 
 type Options = {
   ok?: boolean;
@@ -149,7 +150,7 @@ describe('saveSnapshot', () => {
       expect(console.error).toHaveBeenNthCalledWith(
         1,
         errorMessage,
-        new Error('No homes returned'),
+        new Error(noHomes),
       );
     });
 
@@ -162,7 +163,7 @@ describe('saveSnapshot', () => {
       expect(console.error).toHaveBeenNthCalledWith(
         1,
         errorMessage,
-        new Error('No homes returned'),
+        new Error(noHomes),
       );
     });
   });

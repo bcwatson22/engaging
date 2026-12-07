@@ -50,12 +50,21 @@ const collect = async (
   return seen;
 };
 
+const done = 'event: done\ndata: {}\n\n';
+
+/* Sent after the stream has stopped, so a reader that stops in time never
+   sees it. */
+const neverRead = 'event: delta\ndata: {"text":"never read"}\n\n';
+
 const answer = [
   'event: delta\ndata: {"text":"He led "}\n\n',
   'event: delta\ndata: {"text":"15 engineers."}\n\n',
   'event: citation\ndata: {"title":"CV","url":"https://www.engaging.engineering/cv"}\n\n',
-  'event: done\ndata: {}\n\n',
+  done,
 ];
+
+/* The first of those, as read. */
+const started = { type: 'delta', text: 'He led ' } as const;
 
 const setup = ({
   status = 200,
@@ -119,7 +128,7 @@ describe('sendAsk', () => {
     expect(
       result.outcome === 'streaming' && (await collect(result.events)),
     ).toEqual([
-      { type: 'delta', text: 'He led ' },
+      started,
       { type: 'delta', text: '15 engineers.' },
       {
         type: 'citation',
@@ -131,16 +140,19 @@ describe('sendAsk', () => {
   });
 
   it.each([
-    [400, 'invalid'],
-    [429, 'limited'],
-    [503, 'disabled'],
-    [502, 'failed'],
-    [500, 'failed'],
-  ])('reads a %i before the stream as %s', async (status, outcome) => {
-    const { controller } = setup({ status });
+    { status: 400, outcome: 'invalid' },
+    { status: 429, outcome: 'limited' },
+    { status: 503, outcome: 'disabled' },
+    { status: 502, outcome: 'failed' },
+    { status: 500, outcome: 'failed' },
+  ])(
+    'reads a $status before the stream as $outcome',
+    async ({ status, outcome }) => {
+      const { controller } = setup({ status });
 
-    expect(await sendAsk(question, controller.signal)).toEqual({ outcome });
-  });
+      expect(await sendAsk(question, controller.signal)).toEqual({ outcome });
+    },
+  );
 
   it('fails when an answer arrives with no body to read', async () => {
     const { controller } = setup({ hasBody: false });
@@ -182,9 +194,7 @@ describe('readEvents', () => {
   });
 
   it('skips the service’s keep-alive comments', async () => {
-    expect(
-      await read([': keep-alive\n\n', 'event: done\ndata: {}\n\n']),
-    ).toEqual([{ type: 'done' }]);
+    expect(await read([': keep-alive\n\n', done])).toEqual([{ type: 'done' }]);
   });
 
   it('accepts lines ended with a carriage return as well', async () => {
@@ -194,34 +204,24 @@ describe('readEvents', () => {
   });
 
   it('passes a reset through, so the text so far can be discarded', async () => {
-    expect(
-      await read(['event: reset\ndata: {}\n\n', 'event: done\ndata: {}\n\n']),
-    ).toEqual([{ type: 'reset' }, { type: 'done' }]);
+    expect(await read(['event: reset\ndata: {}\n\n', done])).toEqual([
+      { type: 'reset' },
+      { type: 'done' },
+    ]);
   });
 
   it('stops at an error from the service', async () => {
     expect(
-      await read([
-        'event: error\ndata: {"reason":"failed"}\n\n',
-        'event: delta\ndata: {"text":"never read"}\n\n',
-      ]),
+      await read(['event: error\ndata: {"reason":"failed"}\n\n', neverRead]),
     ).toEqual([{ type: 'error', reason: 'failed' }]);
   });
 
   it('stops reading at done', async () => {
-    expect(
-      await read([
-        'event: done\ndata: {}\n\n',
-        'event: delta\ndata: {"text":"never read"}\n\n',
-      ]),
-    ).toEqual([{ type: 'done' }]);
+    expect(await read([done, neverRead])).toEqual([{ type: 'done' }]);
   });
 
   it('reports a stream that ends without finishing as an error', async () => {
-    expect(await read([answer[0]])).toEqual([
-      { type: 'delta', text: 'He led ' },
-      { type: 'error' },
-    ]);
+    expect(await read([answer[0]])).toEqual([started, { type: 'error' }]);
   });
 
   it('reports a dropped connection as an error', async () => {
@@ -229,7 +229,7 @@ describe('readEvents', () => {
       await collect(
         readEvents(failingStream([answer[0]]), new AbortController().signal),
       ),
-    ).toEqual([{ type: 'delta', text: 'He led ' }, { type: 'error' }]);
+    ).toEqual([started, { type: 'error' }]);
   });
 
   /* Closing the box or asking again aborts on purpose: nobody is waiting. */
@@ -240,7 +240,7 @@ describe('readEvents', () => {
 
     expect(
       await collect(readEvents(failingStream([answer[0]]), controller.signal)),
-    ).toEqual([{ type: 'delta', text: 'He led ' }]);
+    ).toEqual([started]);
   });
 });
 
