@@ -1,51 +1,19 @@
 import bundleAnalyzer from '@next/bundle-analyzer';
 
+import { buildCsp } from './src/utils/buildCsp.ts';
+
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 
-/* Where the contact form posts. Public, and hardcoded for the same reason the
-   bucket URL below is: an env var that is merely missing would produce a CSP
-   that silently blocks the form, which is worse than a config that cannot
-   half-work. The form's own endpoint comes from NEXT_PUBLIC_CONTACT_ENDPOINT
-   and must agree with this. */
-const service = 'https://engaging-service.fly.dev';
-
-/* connect-src is spelled out rather than left to fall back to default-src:
-   the form posts cross-origin to engaging-service, and Vercel's analytics
-   beacons are subject to this directive too, not to script-src. */
-/* The particle field instantiates a WebAssembly module, which needs a grant in
-   script-src. 'wasm-unsafe-eval' is the narrow one: 'unsafe-eval' would also
-   allow eval() and Function() across the whole page, and production needs
-   neither.
-
-   Development is the exception, and not one we can style out: React uses
-   eval() in dev for debugging features like reconstructing callstacks across
-   environments, and refuses to start without it. It never does so in a
-   production build, so the wider grant stops at the dev server. */
-const scriptEval =
-  process.env.NODE_ENV === 'development'
-    ? "'unsafe-eval'"
-    : "'wasm-unsafe-eval'";
-
-/* The dev server is plain HTTP, so upgrading its requests only works where the
-   browser treats the host as secure, which means localhost. On a phone
-   pointed at the Mac's LAN address every stylesheet and script was sent to an
-   https:// that nothing answers, and the page arrived unstyled. Production is
-   HTTPS end to end and keeps the upgrade. */
-const cspHeader = `
-    default-src 'self';
-    script-src 'self' ${scriptEval} 'unsafe-inline' *.vercel-scripts.com *.vercel-insights.com;
-    connect-src 'self' ${service} *.vercel-insights.com;
-    style-src 'self' 'unsafe-inline';
-    img-src 'self' blob: data: *.graphassets.com;
-    font-src 'self';
-    object-src 'none';
-    base-uri 'self';
-    form-action 'self';
-    frame-ancestors 'none';
-    ${process.env.NODE_ENV === 'development' ? '' : 'upgrade-insecure-requests;'}
-`;
+/* Built in src/ so the dev-only connections have a test. */
+const cspHeader = buildCsp({
+  isDevelopment: process.env.NODE_ENV === 'development',
+  endpoints: [
+    process.env.NEXT_PUBLIC_ASK_ENDPOINT,
+    process.env.NEXT_PUBLIC_CONTACT_ENDPOINT,
+  ],
+});
 
 /* The CV PDF and splash screens are rendered by engaging-worker and stored in
    R2, rather than built here. The bucket's public URL is rate-limited by Cloudflare and not
@@ -133,7 +101,7 @@ const nextConfig = {
       headers: [
         {
           key: 'Content-Security-Policy',
-          value: cspHeader.replace(/\n/g, ''),
+          value: cspHeader,
         },
       ],
     },
