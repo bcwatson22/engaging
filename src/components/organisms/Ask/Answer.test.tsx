@@ -16,6 +16,10 @@ vi.mock('@/data/functions/sendAsk', () => ({
 
 type SetupOptions = {
   result: Result;
+  isPaused: boolean;
+  isReduced: boolean;
+  /* The answer's opening, as a transition still running on it. */
+  opening?: Promise<Animation>;
 };
 
 const question = 'What does the Go worker render?';
@@ -49,10 +53,30 @@ const answered = (): Result =>
 const setup = (options?: Partial<SetupOptions>) => {
   const setupOptions: SetupOptions = {
     result: answered(),
+    isPaused: false,
+    isReduced: false,
     ...options,
   };
 
   vi.mocked(sendAsk).mockResolvedValue(setupOptions.result);
+
+  document.documentElement.dataset.motion = setupOptions.isPaused
+    ? 'paused'
+    : 'running';
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query: string) =>
+      ({
+        matches: setupOptions.isReduced && query.includes('reduce'),
+        media: query,
+      }) as MediaQueryList,
+  );
+  vi.spyOn(Element.prototype, 'getAnimations').mockReturnValue(
+    setupOptions.opening
+      ? [{ finished: setupOptions.opening } as Animation]
+      : [],
+  );
+
+  const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
 
   const user = userEvent.setup();
   const rendered = render(
@@ -74,12 +98,26 @@ const setup = (options?: Partial<SetupOptions>) => {
     await user.click(screen.getByRole('button', { name: 'Ask' }));
   };
 
-  return { ...rendered, user, ask };
+  return { ...rendered, user, ask, scrollIntoView };
 };
 
 const answer = () => screen.getByRole('region', { name: question });
 
 const twoSources = 'Answer ready, 2 sources.';
+
+/* The answer's opening transition, finished or cut short when a test says. */
+const transition = () => {
+  let opened = (): void => undefined;
+  let cut = (): void => undefined;
+  const opening = new Promise<Animation>((resolve, reject) => {
+    opened = () => resolve({} as Animation);
+    cut = () => reject(new DOMException('Cancelled', 'AbortError'));
+  });
+
+  return { opening, opened, cut };
+};
+
+const heading = () => screen.getByRole('heading', { level: 3, name: question });
 
 describe('announcementFor', () => {
   it.each([
@@ -144,9 +182,57 @@ describe('Answer', () => {
 
     await ask();
 
-    expect(
-      screen.getByRole('heading', { level: 3, name: question }),
-    ).toBeVisible();
+    expect(heading()).toBeVisible();
+  });
+
+  it('brings the question into view once the answer has opened', async () => {
+    const { opening, opened } = transition();
+    const { ask, scrollIntoView } = setup({ opening });
+
+    await ask();
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    opened();
+
+    await waitFor(() =>
+      expect(scrollIntoView).toHaveBeenNthCalledWith(1, {
+        block: 'start',
+        behavior: 'smooth',
+      }),
+    );
+    expect(scrollIntoView.mock.contexts[0]).toBe(heading());
+  });
+
+  /* A transition cut short rejects rather than resolving, and the answer
+     still wants showing. */
+  it('brings the question into view when the opening is cut short', async () => {
+    const { opening, cut } = transition();
+    const { ask, scrollIntoView } = setup({ opening });
+
+    await ask();
+    cut();
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledTimes(1));
+  });
+
+  it.each([
+    { when: 'with motion paused', options: { isPaused: true } },
+    {
+      when: 'when the system asks for reduced motion',
+      options: { isReduced: true },
+    },
+  ])('jumps to the question $when', async ({ options }) => {
+    const { ask, scrollIntoView } = setup(options);
+
+    await ask();
+
+    await waitFor(() =>
+      expect(scrollIntoView).toHaveBeenNthCalledWith(1, {
+        block: 'start',
+        behavior: 'instant',
+      }),
+    );
   });
 
   it('renders the answer as formatted text', async () => {

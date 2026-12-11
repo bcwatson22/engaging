@@ -87,3 +87,10 @@ HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
     }),
   );
 };
+
+/* jsdom does no layout, so it has neither scrolling nor animations: Element
+   has no scrollIntoView and no getAnimations at all, and calling either
+   throws. Stubbed as a browser with nothing animating behaves, so a test that
+   cares spies on them. */
+Element.prototype.scrollIntoView = (): void => {};
+Element.prototype.getAnimations = (): Animation[] => [];

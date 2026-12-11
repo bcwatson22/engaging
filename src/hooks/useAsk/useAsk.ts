@@ -82,8 +82,11 @@ const useAsk = (): Return => {
 
       /* After submit rather than after the answer, so a screen reader starts
          at the answer's heading and hears it arrive, rather than sitting on
-         the button that sent it. */
-      headingRef.current?.focus();
+         the button that sent it.
+
+         Without scrolling: the answer hasn't opened yet, so a scroll from
+         here stops short of it. Answer brings it into view once it has. */
+      headingRef.current?.focus({ preventScroll: true });
 
       const result = await sendAsk(asked, controller.signal);
 

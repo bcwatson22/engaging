@@ -236,6 +236,17 @@ describe('useAsk', () => {
       expect(document.activeElement).toBe(heading);
     });
 
+    /* The answer hasn't opened yet, so a scroll from here would stop short.
+       Answer scrolls to it once it has. */
+    it('focuses the answer heading without scrolling to it', async () => {
+      const { heading, ask } = setup();
+      const focus = vi.spyOn(heading, 'focus');
+
+      await ask();
+
+      expect(focus).toHaveBeenNthCalledWith(1, { preventScroll: true });
+    });
+
     it('sends nothing for a question too short to answer', async () => {
       const { ask } = setup();
 
