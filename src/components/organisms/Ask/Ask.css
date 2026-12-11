@@ -292,6 +292,25 @@ html:has(.ask-dialog[open]) {
     @apply flex flex-col gap-1;
   }
 
+  /* A source title is the only link here long enough to wrap, and a wrapped
+     one ran its second line under the icon: an inline link's padding indents
+     only its first line, and the icon centred on the whole link rather than
+     on the line it labels. As an inline-block the padding holds for every
+     line, so the span's first-line-only margin moves into it, and the icon
+     sits against the first line. The span stays inline so that every line
+     keeps its own underline. */
+  & .sources .link {
+    @apply inline-block pl-8;
+
+    & span {
+      @apply ml-0;
+    }
+
+    & .vector {
+      @apply top-0 translate-y-0;
+    }
+  }
+
   & .outcome {
     @apply outcome-summary outcome-sentence;
   }
