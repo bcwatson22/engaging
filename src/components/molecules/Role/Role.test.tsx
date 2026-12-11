@@ -68,23 +68,23 @@ describe('Role', () => {
     });
 
     it('gives two roles at one company starting in the same month different ids', () => {
+      const started = '2012-07-01';
+      const placement = 'Placement Developer';
+      const junior = 'Junior Front End Developer';
       const props: Partial<RoleProps> = {
         company: 'Havas Lynx',
-        dates: ['2012-07-01', '2012-07-01'],
+        dates: [started, started],
       };
 
-      setup({ ...props, role: 'Placement Developer' });
-      setup({ ...props, role: 'Junior Front End Developer' });
+      setup({ ...props, role: placement });
+      setup({ ...props, role: junior });
 
       expect(
-        screen.getByRole('heading', { level: 4, name: 'Placement Developer' })
+        screen.getByRole('heading', { level: 4, name: placement })
           .parentElement,
       ).toHaveAttribute('id', 'havas-lynx-placement-developer-2012-07');
       expect(
-        screen.getByRole('heading', {
-          level: 4,
-          name: 'Junior Front End Developer',
-        }).parentElement,
+        screen.getByRole('heading', { level: 4, name: junior }).parentElement,
       ).toHaveAttribute('id', 'havas-lynx-junior-front-end-developer-2012-07');
     });
   });
@@ -118,7 +118,7 @@ describe('Role', () => {
   });
 
   describe('total', () => {
-    it("adds 'multiple' class if higher than 1", () => {
+    it(`adds 'multiple' class if higher than 1`, () => {
       setup({
         total: 2,
       });
@@ -153,15 +153,15 @@ describe('getLinkClassNames', () => {
     expect(getLinkClassNames(0, 5)).toBe('');
   });
 
-  it("returns 'linker' if index is 0'", () => {
+  it(`returns 'linker' if index is 0`, () => {
     expect(getLinkClassNames(0, 10, true)).toBe(' linker');
   });
 
-  it("returns both 'linker' and 'linkee' if index is less than total'", () => {
+  it(`returns both 'linker' and 'linkee' if index is less than total`, () => {
     expect(getLinkClassNames(5, 10, true)).toBe(' linker linkee');
   });
 
-  it("returns both 'linkee' if index is the same as total'", () => {
+  it(`returns both 'linkee' if index is the same as total`, () => {
     expect(getLinkClassNames(10, 10, true)).toBe(' linkee');
   });
 

@@ -7,6 +7,8 @@ import {
 } from './pageSpeedRegressions';
 
 /* The table as the README publishes it, link and padding included. */
+const page = 'Home - mobile';
+
 const readme = `## Performance
 
 [PageSpeed Insights](https://pagespeed.web.dev/), 2 November 2026, Lighthouse 13.6.0:
@@ -63,7 +65,7 @@ const setup = (
 describe('baselineOf', () => {
   it('reads every row of the table, link or not', () => {
     expect(baselineOf(readme)).toEqual({
-      'Home - mobile': {
+      [page]: {
         performance: 99,
         accessibility: 100,
         'best-practices': 100,
@@ -94,25 +96,25 @@ describe('baselineOf', () => {
     expect(
       baselineOf(`| Page | SEO | Performance |
 | --- | --- | --- |
-| Home - mobile | 92 | 88 |`),
-    ).toEqual({ 'Home - mobile': { seo: 92, performance: 88 } });
+| ${page} | 92 | 88 |`),
+    ).toEqual({ [page]: { seo: 92, performance: 88 } });
   });
 
   it('skips a cell that holds no number, and a column it does not know', () => {
     expect(
       baselineOf(`| Page | Performance | Notes | SEO |
 | --- | --- | --- | --- |
-| Home - mobile | - | fine | |`),
-    ).toEqual({ 'Home - mobile': {} });
+| ${page} | - | fine | |`),
+    ).toEqual({ [page]: {} });
   });
 
   it('ignores rows before a header and tables that are not the scores', () => {
     expect(
-      baselineOf(`| Home - mobile | 50 |
+      baselineOf(`| ${page} | 50 |
 
 | Name | Value |
 | --- | --- |
-| Home - mobile | 50 |`),
+| ${page} | 50 |`),
     ).toEqual({});
   });
 
@@ -157,7 +159,7 @@ describe('regressionsOf', () => {
   it('skips a page or category the README does not publish', () => {
     expect(
       setup({ performance: steady(10) }, [], {
-        'Home - mobile': { seo: 100 },
+        [page]: { seo: 100 },
       }),
     ).toEqual([]);
     expect(setup({ performance: steady(10) }, [], {})).toEqual([]);

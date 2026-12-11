@@ -59,3 +59,38 @@ expect.extend({
     };
   },
 });
+
+/* jsdom has <dialog> but none of its behaviour: showModal and close do
+   nothing. Stubbed to do the part a test can observe: opening sets `open` and
+   fires `toggle`, closing clears it and fires `close` and `toggle`, as a
+   browser does. Focus containment, the top layer and the animations need a
+   real browser and are checked there. */
+HTMLDialogElement.prototype.showModal = function showModal(
+  this: HTMLDialogElement,
+) {
+  this.setAttribute('open', '');
+  this.dispatchEvent(
+    Object.assign(new Event('toggle'), {
+      oldState: 'closed',
+      newState: 'open',
+    }),
+  );
+};
+
+HTMLDialogElement.prototype.close = function close(this: HTMLDialogElement) {
+  this.removeAttribute('open');
+  this.dispatchEvent(new Event('close'));
+  this.dispatchEvent(
+    Object.assign(new Event('toggle'), {
+      oldState: 'open',
+      newState: 'closed',
+    }),
+  );
+};
+
+/* jsdom does no layout, so it has neither scrolling nor animations: Element
+   has no scrollIntoView and no getAnimations at all, and calling either
+   throws. Stubbed as a browser with nothing animating behaves, so a test that
+   cares spies on them. */
+Element.prototype.scrollIntoView = (): void => {};
+Element.prototype.getAnimations = (): Animation[] => [];

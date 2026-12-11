@@ -82,7 +82,7 @@ describe('Toggle', () => {
       ).toBeInTheDocument();
     });
 
-    it('shows a pause icon', () => {
+    it('renders a pause icon', () => {
       const { container } = setup();
 
       expect(
@@ -100,7 +100,7 @@ describe('Toggle', () => {
       ).toBeInTheDocument();
     });
 
-    it('shows a play icon', () => {
+    it('renders a play icon', () => {
       const { container } = setup({ isPaused: true });
 
       expect(
@@ -119,10 +119,12 @@ describe('Toggle', () => {
 
   describe('className', () => {
     it('is added when provided', () => {
-      setup({}, { className: 'mockClassName' });
+      const mockClassName = 'mockClassName';
+
+      setup({}, { className: mockClassName });
 
       expect(screen.getByRole('button', { name: labels.running })).toHaveClass(
-        'mockClassName',
+        mockClassName,
       );
     });
   });

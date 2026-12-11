@@ -44,7 +44,7 @@ describe('Dates', () => {
     });
 
     describe('when there is 1 value', () => {
-      it("renders the value with ' - present", () => {
+      it(`renders the value with ' - present'`, () => {
         const mockDate = mockDates[1];
 
         setup({

@@ -23,7 +23,7 @@ describe('ContactPage', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();
@@ -38,7 +38,9 @@ describe('ContactPage', () => {
   it('gives the page a heading for assistive technology', () => {
     setup();
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
+    expect(
+      screen.getByRole('heading', { level: 1, name: title }),
+    ).toBeInTheDocument();
   });
 
   it('carries the same particle field as the home page', () => {

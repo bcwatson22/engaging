@@ -25,6 +25,15 @@ import {
   sittings,
 } from './pageSpeed';
 
+const site = 'https://example.com';
+const home = `${site}/`;
+
+/* What Lighthouse says of its console and doctype audits, fed in and read
+   back out. */
+const consoleTitle = 'No browser errors logged to the console';
+const doctypeTitle = 'Page has the HTML doctype';
+const failedLoad = 'Failed to load: 404';
+
 type RunValues = {
   performance?: number;
   lcpMs?: number;
@@ -65,27 +74,27 @@ const body = ({
     audits: {
       'largest-contentful-paint': { numericValue: lcpMs },
       'errors-in-console': {
-        title: 'No browser errors logged to the console',
+        title: consoleTitle,
         score: consoleError ? 0 : 1,
         details: {
           items: consoleError
-            ? [{ source: 'network', description: 'Failed to load: 404' }]
+            ? [{ source: 'network', description: failedLoad }]
             : [],
         },
       },
-      doctype: { title: 'Page has the HTML doctype', score: 1 },
+      doctype: { title: doctypeTitle, score: 1 },
       'cumulative-layout-shift': { numericValue: 0 },
       'total-blocking-time': { numericValue: 40 },
       'long-tasks': {
         details: {
           items: [
             {
-              url: 'https://example.com/_next/chunk.js',
+              url: `${site}/_next/chunk.js`,
               startTime: 600,
               duration: 900,
             },
             {
-              url: 'https://example.com/other.js',
+              url: `${site}/other.js`,
               startTime: 100,
               duration: 80,
             },
@@ -124,7 +133,7 @@ const body = ({
       'network-requests': {
         details: {
           items: [
-            { url: 'https://example.com/', rendererStartTime: 0 },
+            { url: home, rendererStartTime: 0 },
             {
               url: 'https://example.com/_next/static/chunks/motes.js?v=1',
               rendererStartTime: 2050,
@@ -612,7 +621,7 @@ describe('lateOf', () => {
         393,
       ),
     ).toEqual([
-      { url: 'https://example.com/', startMs: 400, endMs: null },
+      { url: home, startMs: 400, endMs: null },
       { url: 'cv', startMs: 900, endMs: null },
       { url: 'b.js', startMs: 2050, endMs: 2080 },
     ]);
@@ -683,12 +692,12 @@ describe('failingOf', () => {
           ],
           {
             'errors-in-console': {
-              title: 'No browser errors logged to the console',
+              title: consoleTitle,
               score: 0,
-              details: { items: [{ description: 'Failed to load: 404' }] },
+              details: { items: [{ description: failedLoad }] },
             },
             'image-size-responsive': { score: 0.5, displayValue: '2 images' },
-            doctype: { title: 'Page has the HTML doctype', score: 1 },
+            doctype: { title: doctypeTitle, score: 1 },
           },
         ),
       ),
@@ -696,7 +705,7 @@ describe('failingOf', () => {
       {
         category: 'best-practices',
         id: 'errors-in-console',
-        title: 'No browser errors logged to the console',
+        title: consoleTitle,
         sample: '[{"description":"Failed to load: 404"}]',
       },
       {
@@ -808,7 +817,7 @@ describe('pause', () => {
 
 describe('query', () => {
   it('asks for every category the table reports', () => {
-    const asked = new URL(query('https://example.com/', 'mobile')).searchParams;
+    const asked = new URL(query(home, 'mobile')).searchParams;
 
     expect(asked.getAll('category')).toEqual([...categories]);
     expect(asked.get('strategy')).toBe('mobile');
@@ -817,8 +826,8 @@ describe('query', () => {
   /* The key is optional so a local run works without one; unauthenticated
      calls are rate-limited rather than refused. */
   it('includes a key only when there is one', () => {
-    expect(query('https://example.com/', 'mobile')).not.toContain('key=');
-    expect(query('https://example.com/', 'mobile', 'abc')).toContain('key=abc');
+    expect(query(home, 'mobile')).not.toContain('key=');
+    expect(query(home, 'mobile', 'abc')).toContain('key=abc');
   });
 });
 
@@ -826,12 +835,7 @@ describe('measure', () => {
   it('reports both pages on both strategies', async () => {
     const { fetcher, wait } = setup();
 
-    const { measurements } = await measure(
-      'https://example.com',
-      undefined,
-      fetcher,
-      wait,
-    );
+    const { measurements } = await measure(site, undefined, fetcher, wait);
 
     expect(
       measurements.map(({ page, strategy }) => `${page} ${strategy}`),
@@ -844,7 +848,7 @@ describe('measure', () => {
     const { fetcher, wait } = setup();
     vi.stubGlobal('fetch', fetcher);
 
-    await measure('https://example.com', undefined, undefined, wait);
+    await measure(site, undefined, undefined, wait);
 
     expect(fetcher).toHaveBeenCalledTimes(32);
 
@@ -862,9 +866,7 @@ describe('measure', () => {
       ],
     });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.scores.performance.sittings[0]).toBe(97);
   });
@@ -877,9 +879,7 @@ describe('measure', () => {
       responses: [{}, { firstPaintMs: 2000, performance: 0.9 }, {}],
     });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(fetcher).toHaveBeenCalledTimes(33);
     expect(home?.scores.performance.min).toBe(97);
@@ -905,9 +905,7 @@ describe('measure', () => {
       responses: [{}, ...Array.from({ length: heldTries }, () => held), {}],
     });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
     const [first] = home?.heldFrames[0] ?? [];
 
     expect(fetcher).toHaveBeenCalledTimes(32 + heldTries - 1);
@@ -926,15 +924,14 @@ describe('measure', () => {
       responses: [{}, { consoleError: true }, {}],
     });
 
-    const [home, desktop] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home, desktop] = (await measure(site, undefined, fetcher, wait))
+      .measurements;
 
     expect(home?.shortfalls).toEqual([
       {
         category: 'best-practices',
         id: 'errors-in-console',
-        title: 'No browser errors logged to the console',
+        title: consoleTitle,
         sample: '[{"source":"network","description":"Failed to load: 404"}]',
         runs: 1,
       },
@@ -947,7 +944,7 @@ describe('measure', () => {
   it('asks about a page URL it has not asked about before, every time', async () => {
     const { fetcher, wait } = setup();
 
-    await measure('https://example.com', undefined, fetcher, wait);
+    await measure(site, undefined, fetcher, wait);
 
     const asked = fetcher.mock.calls.map(([request]) =>
       new URL(request as string).searchParams.get('url'),
@@ -967,7 +964,7 @@ describe('measure', () => {
   it('runs three times per page and strategy, twice, after a warm-up', async () => {
     const { fetcher, wait } = setup();
 
-    await measure('https://example.com', undefined, fetcher, wait);
+    await measure(site, undefined, fetcher, wait);
 
     expect(fetcher).toHaveBeenCalledTimes(32);
   });
@@ -988,9 +985,7 @@ describe('measure', () => {
 
     const { fetcher, wait } = setup({ responses: [...quick, ...slow] });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.scores.performance.sittings).toEqual([99, 91]);
     expect(home?.scores.performance).toMatchObject({ min: 91, max: 99 });
@@ -1002,7 +997,7 @@ describe('measure', () => {
   it('waits between sittings, and not before the first', async () => {
     const { fetcher, wait } = setup();
 
-    await measure('https://example.com', undefined, fetcher, wait);
+    await measure(site, undefined, fetcher, wait);
 
     expect(wait).toHaveBeenNthCalledWith(1, gap);
     expect(wait).toHaveBeenCalledTimes(sittings - 1);
@@ -1022,9 +1017,7 @@ describe('measure', () => {
       ],
     });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.scores.performance.sittings[0]).toBe(99);
     expect(home?.scores.performance.min).toBe(99);
@@ -1044,9 +1037,7 @@ describe('measure', () => {
       ],
     });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.scores.performance.sittings[0]).toBe(97);
     expect(home?.scores.performance).toMatchObject({ min: 94, max: 100 });
@@ -1057,9 +1048,7 @@ describe('measure', () => {
   it('reports the metrics the prose quotes', async () => {
     const { fetcher, wait } = setup({ responses: [{ lcpMs: 2600 }] });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.metrics.lcpMs.sittings).toEqual([2600, 2600]);
     expect(home?.metrics.clsScore.sittings).toEqual([0, 0]);
@@ -1069,12 +1058,7 @@ describe('measure', () => {
   it('records the Lighthouse version the numbers came from', async () => {
     const { fetcher, wait } = setup();
 
-    const report = await measure(
-      'https://example.com',
-      undefined,
-      fetcher,
-      wait,
-    );
+    const report = await measure(site, undefined, fetcher, wait);
 
     expect(report.lighthouseVersion).toBe('13.4.1');
   });
@@ -1084,12 +1068,7 @@ describe('measure', () => {
   it('says so when the response carries no version', async () => {
     const { fetcher, wait } = setup({ omit: 'version' });
 
-    const report = await measure(
-      'https://example.com',
-      undefined,
-      fetcher,
-      wait,
-    );
+    const report = await measure(site, undefined, fetcher, wait);
 
     expect(report.lighthouseVersion).toBe('unknown');
   });
@@ -1097,9 +1076,7 @@ describe('measure', () => {
   it('fails rather than publishing a partial measurement', async () => {
     const { fetcher } = setup({ ok: false, status: 429 });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher),
-    ).rejects.toThrow('429');
+    await expect(measure(site, undefined, fetcher)).rejects.toThrow('429');
   });
 
   /* Nobody watches a monthly run, so the one line it leaves has to say what
@@ -1108,9 +1085,9 @@ describe('measure', () => {
   it('reports what the API said, not just the status', async () => {
     const { fetcher } = setup({ ok: false, status: 403 });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher),
-    ).rejects.toThrow('API key not valid');
+    await expect(measure(site, undefined, fetcher)).rejects.toThrow(
+      'API key not valid',
+    );
   });
 
   /* Lighthouse drives a real browser against a live site. The first real run
@@ -1137,12 +1114,7 @@ describe('measure', () => {
       } as unknown as Response);
     });
 
-    const report = await measure(
-      'https://example.com',
-      undefined,
-      fetcher,
-      wait,
-    );
+    const report = await measure(site, undefined, fetcher, wait);
 
     expect(report.measurements).toHaveLength(4);
     expect(fetcher).toHaveBeenCalledTimes(33);
@@ -1153,9 +1125,9 @@ describe('measure', () => {
   it('gives up on a run that keeps failing', async () => {
     const { fetcher, wait } = setup({ ok: false, status: 500 });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher, wait),
-    ).rejects.toThrow('500');
+    await expect(measure(site, undefined, fetcher, wait)).rejects.toThrow(
+      '500',
+    );
 
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
@@ -1165,9 +1137,9 @@ describe('measure', () => {
   it('does not retry a refused key', async () => {
     const { fetcher, wait } = setup({ ok: false, status: 403 });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher, wait),
-    ).rejects.toThrow('403');
+    await expect(measure(site, undefined, fetcher, wait)).rejects.toThrow(
+      '403',
+    );
 
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(wait).not.toHaveBeenCalled();
@@ -1181,9 +1153,7 @@ describe('measure', () => {
       errorBody: '{"denied":"by policy"}',
     });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher),
-    ).rejects.toThrow('denied');
+    await expect(measure(site, undefined, fetcher)).rejects.toThrow('denied');
   });
 
   it('falls back to the raw body when it is not the JSON Google sends', async () => {
@@ -1193,9 +1163,9 @@ describe('measure', () => {
       errorBody: '<html>Bad gateway</html>',
     });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher, wait),
-    ).rejects.toThrow('Bad gateway');
+    await expect(measure(site, undefined, fetcher, wait)).rejects.toThrow(
+      'Bad gateway',
+    );
   });
 
   /* A missing score is not a zero — zero is a real and terrible score — so it
@@ -1203,9 +1173,9 @@ describe('measure', () => {
   it('refuses a response with no score', async () => {
     const { fetcher, wait } = setup({ omit: 'score' });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher, wait),
-    ).rejects.toThrow('performance');
+    await expect(measure(site, undefined, fetcher, wait)).rejects.toThrow(
+      'performance',
+    );
   });
 
   /* The figure this exists to explain is bimodal, and the four phases say
@@ -1214,9 +1184,7 @@ describe('measure', () => {
   it('records the LCP breakdown per sitting', async () => {
     const { fetcher, wait } = setup();
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.phases?.ttfbMs.sittings).toEqual([210, 210]);
     expect(home?.phases?.loadDurationMs.sittings).toEqual([300, 300]);
@@ -1232,9 +1200,7 @@ describe('measure', () => {
   it('records which element LCP chose in every counted run', async () => {
     const { fetcher, wait } = setup();
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.lcpElements).toEqual([
       Array(3).fill('Portrait of Engaging Engineering'),
@@ -1248,16 +1214,14 @@ describe('measure', () => {
   it('records the main thread beside the LCP wait, per run', async () => {
     const { fetcher, wait } = setup();
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
     const [first] = home?.mainThread[0] ?? [];
 
     expect(home?.mainThread).toHaveLength(2);
     expect(home?.mainThread[1]).toHaveLength(3);
     expect(first?.window).toEqual([550, 700]);
     expect(first?.longTasks[0]).toEqual({
-      url: 'https://example.com/_next/chunk.js',
+      url: `${site}/_next/chunk.js`,
       startMs: 600,
       durationMs: 900,
     });
@@ -1272,9 +1236,7 @@ describe('measure', () => {
   it('records the host each run used', async () => {
     const { fetcher, wait } = setup();
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.hosts).toHaveLength(2);
     expect(home?.hosts[1]?.[2]).toEqual({
@@ -1290,9 +1252,7 @@ describe('measure', () => {
   it('records what the screen did, per run', async () => {
     const { fetcher, wait } = setup();
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
     const [first] = home?.visuals[0] ?? [];
 
     expect(home?.visuals).toHaveLength(2);
@@ -1312,9 +1272,7 @@ describe('measure', () => {
   it('records the raw audits when neither paints nor frames can be read', async () => {
     const { fetcher, wait } = setup({ omit: 'visual' });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.visuals[0]?.[0]?.paints).toEqual({});
     /* With no DOMContentLoaded to cut at, every request is late. */
@@ -1326,9 +1284,7 @@ describe('measure', () => {
   it('records the raw audits when the main thread cannot be read', async () => {
     const { fetcher, wait } = setup({ omit: 'thread' });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.mainThread[0]?.[0]?.longTasks).toEqual([]);
     expect(home?.mainThreadMissing).toContain('long-tasks: null');
@@ -1340,9 +1296,7 @@ describe('measure', () => {
   it('still measures when the breakdown is missing', async () => {
     const { fetcher, wait } = setup({ omit: 'phases' });
 
-    const [home] = (
-      await measure('https://example.com', undefined, fetcher, wait)
-    ).measurements;
+    const [home] = (await measure(site, undefined, fetcher, wait)).measurements;
 
     expect(home?.scores.performance.sittings).toEqual([97, 97]);
     expect(home?.phases).toBeUndefined();
@@ -1351,8 +1305,8 @@ describe('measure', () => {
   it('refuses a response with no metrics', async () => {
     const { fetcher, wait } = setup({ omit: 'metric' });
 
-    await expect(
-      measure('https://example.com', undefined, fetcher, wait),
-    ).rejects.toThrow('largest-contentful-paint');
+    await expect(measure(site, undefined, fetcher, wait)).rejects.toThrow(
+      'largest-contentful-paint',
+    );
   });
 });

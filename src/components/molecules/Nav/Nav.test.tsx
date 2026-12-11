@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { usePathname } from 'next/navigation';
 import type { Mock } from 'vitest';
 
-import { download, home, Nav } from './Nav';
+import { contact, download, home, Nav } from './Nav';
 
 vi.mock('next/navigation', () => ({
   usePathname: vi.fn<typeof import('next/navigation').usePathname>(),
@@ -31,7 +31,7 @@ describe('Nav', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();
@@ -60,7 +60,7 @@ describe('Nav', () => {
 
     expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute(
       'href',
-      '/contact',
+      contact!.target,
     );
   });
 
@@ -73,11 +73,11 @@ describe('Nav', () => {
   });
 
   it('takes a name of its own', () => {
-    setup({}, { label: 'Motes package' });
+    const label = 'Motes package';
 
-    expect(
-      screen.getByRole('navigation', { name: 'Motes package' }),
-    ).toBeInTheDocument();
+    setup({}, { label });
+
+    expect(screen.getByRole('navigation', { name: label })).toBeInTheDocument();
   });
 
   it('offers whatever links it is given', () => {
@@ -127,7 +127,7 @@ describe('Nav', () => {
 
   describe('current page', () => {
     it('marks the link for the page being viewed', () => {
-      setup({ pathname: '/contact' });
+      setup({ pathname: contact!.target });
 
       expect(screen.getByRole('link', { name: /contact/i })).toHaveAttribute(
         'aria-current',
@@ -136,7 +136,7 @@ describe('Nav', () => {
     });
 
     it('marks no other link', () => {
-      setup({ pathname: '/contact' });
+      setup({ pathname: contact!.target });
 
       expect(screen.getByRole('link', { name: /home/i })).not.toHaveAttribute(
         'aria-current',

@@ -48,7 +48,7 @@ describe('Details', () => {
       );
     });
 
-    it("doesn't render an Address component if undefined", () => {
+    it(`doesn't render an Address component if undefined`, () => {
       setup({
         address: undefined,
       });

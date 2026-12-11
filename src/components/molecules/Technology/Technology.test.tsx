@@ -34,7 +34,7 @@ describe('Technology', () => {
       );
     });
 
-    it("doesn't render an image if undefined", () => {
+    it(`doesn't render an image if undefined`, () => {
       setup({
         icon: undefined,
       });
@@ -57,7 +57,7 @@ describe('Technology', () => {
       expect(screen.getByText(name)).toBeInTheDocument();
     });
 
-    it("renders multiple spans if value contains '//'", () => {
+    it(`renders multiple spans if value contains '//'`, () => {
       const { name } = mockHome.technologies[2];
       const split = name.split(' // ');
 
@@ -67,13 +67,13 @@ describe('Technology', () => {
       expect(screen.getByText(split[1])).toBeInTheDocument();
     });
 
-    it("adds 'white' class if value is Next", () => {
+    it(`adds 'white' class if value is Next`, () => {
       setup();
 
       expect(screen.getByRole('presentation')).toHaveClass('white');
     });
 
-    it("doesn't add 'white' class if value is not Next", () => {
+    it(`doesn't add 'white' class if value is not Next`, () => {
       const { name } = mockHome.technologies[1];
 
       setup({

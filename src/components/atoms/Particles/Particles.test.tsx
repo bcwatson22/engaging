@@ -49,7 +49,7 @@ describe('Particles', () => {
     vi.unstubAllGlobals();
   });
 
-  it("doesn't render the canvas before the browser is idle", async () => {
+  it(`doesn't render the canvas before the browser is idle`, async () => {
     setup({ isIdle: false });
 
     await act(async () => {});

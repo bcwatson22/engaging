@@ -1,0 +1,325 @@
+/* The page behind a modal doesn't scroll. A modal dialog already makes it
+   inert, but the scrollbar still moves it, which reads as the dialog being
+   less modal than it is.
+
+   The gutter stays reserved while it is locked. Where scrollbars take up room
+   (Windows, or a Mac with a mouse plugged in), hiding the bar widened the page
+   by its width and the lock lifting narrowed it again, as the box began to
+   fade, so everything behind jumped sideways on both open and close. */
+html:has(.ask-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+@utility ask-dialog {
+  /* The contact form's accent trio, for the same reasons it declares them:
+     the outlines, the status colours and the button's wipe all key off them,
+     and --reset doubles as the panel's own background. */
+  --accent: var(--brand-blue);
+  --accent-text: var(--brand-light);
+  --reset: var(--brand-light);
+
+  @media (prefers-color-scheme: dark) {
+    --accent: var(--brand-yellow);
+    --accent-text: var(--brand-dark);
+    --reset: var(--brand-dark);
+  }
+
+  /* A centred panel, and a full-height sheet on a phone, where a floating
+     card leaves too little room for the answer. The height cap comes first,
+     so the phone's override after it wins.
+
+     The dialog itself is a bare frame, sized to the panel inside, which
+     carries the border, the background and the scrolling. So a click whose
+     target is the dialog can only have landed on the backdrop, and closing
+     on one needs no measuring (see Dialog). On the dialog, the border and
+     the scrollbar were its own too, and a click on either looked the same
+     as one outside. */
+  max-height: min(85dvh, 48rem);
+
+  @apply text-brand-dark dark:text-brand-light m-auto w-[calc(100%-2rem)] max-w-2xl overflow-visible border-0 bg-transparent p-0;
+  @apply max-sm:m-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none;
+
+  /* The heading and the close button stay in reach however far down a long
+     answer has been read. The header reaches out over the panel's padding so
+     the text scrolls under it, and pulls the same back below so the layout at
+     rest is unchanged. The scroll padding keeps whatever takes focus (the
+     field, the answer's heading) from landing underneath it. */
+  & > .panel {
+    max-height: inherit;
+    scroll-padding-block-start: 5.5rem;
+
+    @apply overflow-y-auto rounded-2xl max-sm:h-full max-sm:rounded-none;
+
+    background: var(--reset);
+    border: 2px solid var(--accent);
+  }
+
+  & .panel > header {
+    @apply sticky -top-6 z-10 -mx-6 -mt-6 -mb-3 px-6 pt-6 pb-3;
+    @apply max-sm:-top-4 max-sm:-mx-4 max-sm:-mt-4 max-sm:px-4 max-sm:pt-4;
+
+    /* The CV's stuck company headings' edge: the panel's colour on a layer
+       behind the heading, with a shadow of the same colour, so what scrolls
+       under fades out over a few pixels rather than being cut at a line.
+       Below the heading and the button, inside the header's own stacking. */
+    &::before {
+      content: '';
+
+      @apply absolute inset-0 -z-10;
+
+      background: var(--reset);
+      box-shadow: 0 3px 5px 3px var(--reset);
+    }
+  }
+
+  /* In and out, by CSS alone. allow-discrete lets display and the top layer
+     wait for the fade to finish on the way out; @starting-style is where it
+     comes in from. A slight settle from 105% rather than a rise, as a panel
+     arriving in front of the page.
+
+     The same 250ms ease-in-out both ways: Motion's easeInOut at 0.25s, so
+     it matches if the box ever moves to Motion.
+
+     Only opacity and scale move, here and on the backdrop, so the whole of it
+     runs on the compositor. The backdrop's colour used to fade instead, which
+     is repainted on the main thread every frame, alongside the particles and
+     the orbit, and stuttered whenever they were busy.
+
+     Never quite 0 or 1: at the ends some browsers drop the compositing layer,
+     and promoting it again on the next frame is the stutter this avoids.
+
+     The timing is set on the backdrop too, which older browsers don't let
+     inherit from the dialog. */
+  &,
+  &::backdrop {
+    --ask-ease: 250ms ease-in-out;
+  }
+
+  opacity: 0.001;
+  scale: 1.05;
+
+  &[open] {
+    opacity: 0.999;
+    scale: 1;
+    transition:
+      opacity var(--ask-ease),
+      scale var(--ask-ease);
+
+    @starting-style {
+      opacity: 0.001;
+      scale: 1.05;
+    }
+  }
+
+  /* A tint and nothing more. A blur here was redrawn on every frame of the
+     fade, over a page whose particles and orbit are already moving, and made
+     the first open stutter. */
+  &::backdrop {
+    background: rgb(0 0 0 / 0.7);
+    opacity: 0.001;
+  }
+
+  &[open]::backdrop {
+    opacity: 0.999;
+    transition: opacity var(--ask-ease);
+
+    @starting-style {
+      opacity: 0.001;
+    }
+  }
+
+  /* The way out fades only where the browser can hold the dialog in the top
+     layer while it does. Without overlay (Safari and Firefox, for now) a
+     closing dialog leaves the top layer at once: for the length of the fade it
+     dropped behind the page, in its non-modal position, with its backdrop
+     already gone, which flickered. There it closes in a single frame instead. */
+  @supports (overlay: auto) {
+    transition:
+      opacity var(--ask-ease),
+      scale var(--ask-ease),
+      overlay var(--ask-ease) allow-discrete,
+      display var(--ask-ease) allow-discrete;
+
+    &::backdrop {
+      transition:
+        opacity var(--ask-ease),
+        overlay var(--ask-ease) allow-discrete,
+        display var(--ask-ease) allow-discrete;
+    }
+  }
+
+  @apply motion-off:transition-none motion-off:scale-100;
+
+  &[open],
+  &::backdrop,
+  &[open]::backdrop {
+    @apply motion-off:transition-none;
+  }
+}
+
+@utility ask-inline {
+  --accent: var(--brand-blue);
+  --accent-text: var(--brand-light);
+  --reset: var(--brand-light);
+
+  @media (prefers-color-scheme: dark) {
+    --accent: var(--brand-yellow);
+    --accent-text: var(--brand-dark);
+    --reset: var(--brand-dark);
+  }
+
+  /* Above the particle canvas, as the contact form is. */
+  @apply relative z-10 mx-auto w-full max-w-2xl pb-8;
+
+  /* The contact form's pane: the page colour at 70%, blurred at the edges,
+     so particles drifting behind fade rather than vanish at a line. */
+  &::before {
+    content: '';
+
+    @apply pointer-events-none absolute -inset-4 -z-10 rounded-2xl;
+
+    background: color-mix(in oklab, var(--reset) 70%, transparent);
+    filter: blur(12px);
+  }
+}
+
+@utility panel {
+  @apply flex flex-col gap-6 p-6 max-sm:p-4;
+
+  & header {
+    @apply flex items-center justify-between gap-4;
+  }
+
+  & .intro {
+    @apply flex flex-col items-start gap-2;
+  }
+
+  & .ask-form {
+    @apply flex flex-col gap-3;
+  }
+
+  /* At one line the field and the button are the same height: the field's
+     padding and border add up to the button's. */
+  & .query {
+    @apply flex gap-3;
+  }
+
+  /* One line to start with, since most questions fit in one. Where the
+     browser can size a field to its content, it grows as a longer question
+     wraps, up to a few lines and then scrolls; elsewhere it can be dragged
+     taller instead. */
+  & textarea {
+    @apply control min-w-0 flex-1 resize-y;
+
+    @supports (field-sizing: content) {
+      @apply field-sizing-content max-h-40 resize-none;
+    }
+  }
+
+  /* At the bottom, so as the field grows the button stays beside the line
+     being typed, as in a chat box. Set on the button itself, since the
+     Button atom aligns itself to the start. */
+  & .query > .button {
+    @apply shrink-0 self-end;
+  }
+
+  & .ask-form h3 {
+    @apply mt-3 text-base font-medium;
+  }
+
+  /* The examples are buttons, styled as every other button. Full width and
+     left-aligned, because a question reads from its start. */
+  & .examples {
+    @apply flex flex-col gap-2;
+
+    & .button {
+      @apply w-full text-start;
+    }
+  }
+
+  & .answer > div {
+    @apply flex flex-col gap-3;
+  }
+
+  /* As the contact form's status does: a collapsed row is still a flex item
+     with a gap either side, so before anything is asked it would double the
+     space above the privacy note. Pulling back one gap's worth, transitioned
+     by the reveal utility alongside the height, cancels it. */
+  & .answer[data-shown='false'] {
+    margin-block-start: calc(var(--spacing) * -6);
+  }
+
+  /* Focused after each submit, so a screen reader starts at the answer. The
+     ring shows only for keyboard focus, as everywhere else. */
+  & .answer h3 {
+    @apply text-lg font-bold;
+
+    &:focus-visible {
+      @apply outline-2 outline-offset-2;
+
+      outline-color: var(--accent);
+    }
+
+    &:focus:not(:focus-visible) {
+      @apply outline-none;
+    }
+  }
+
+  & .answer h4 {
+    @apply text-base font-medium;
+  }
+
+  & .thinking {
+    @apply flex flex-col gap-2 py-1;
+  }
+
+  & .prose {
+    @apply flex flex-col gap-3;
+
+    & ul {
+      @apply flex list-disc flex-col gap-1 pl-5;
+    }
+
+    & code {
+      @apply rounded-sm px-1 text-[0.9em];
+
+      background: color-mix(in oklab, var(--accent) 15%, transparent);
+    }
+  }
+
+  & .sources {
+    @apply flex flex-col gap-1;
+  }
+
+  /* A source title is the only link here long enough to wrap, and a wrapped
+     one ran its second line under the icon: an inline link's padding indents
+     only its first line, and the icon centred on the whole link rather than
+     on the line it labels. As an inline-block the padding holds for every
+     line, so the span's first-line-only margin moves into it, and the icon
+     sits against the first line. The span stays inline so that every line
+     keeps its own underline. */
+  & .sources .link {
+    @apply inline-block pl-8;
+
+    & span {
+      @apply ml-0;
+    }
+
+    & .vector {
+      @apply top-0 translate-y-0;
+    }
+  }
+
+  & .outcome {
+    @apply outcome-summary outcome-sentence;
+  }
+
+  /* The how-it-works detail and the privacy note: there to be read, but
+     quieter than the question and the answer. */
+  & .fine-print {
+    @apply text-sm;
+
+    color: var(--ink-muted);
+  }
+}

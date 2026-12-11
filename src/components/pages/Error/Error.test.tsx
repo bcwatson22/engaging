@@ -63,7 +63,7 @@ describe('Error', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup({ reset: undefined });
 
     await expect(container).toHaveNoViolations();
@@ -139,7 +139,7 @@ describe('Error', () => {
 
       expect(
         screen.getByText(
-          "Something went wrong, but believe it or not you're not actually reading this, so it's all ok.",
+          `Something went wrong, but believe it or not you're not actually reading this, so it's all ok.`,
         ),
       ).toBeInTheDocument();
     });
@@ -179,7 +179,7 @@ describe('Error', () => {
       expect(mockReset).toHaveBeenCalledTimes(1);
     });
 
-    it("doesn't render a button if undefined", () => {
+    it(`doesn't render a button if undefined`, () => {
       setup({ reset: undefined });
 
       expect(Inner).not.toHaveBeenCalled();

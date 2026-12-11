@@ -18,6 +18,8 @@ const Reveal = ({ labelledBy, controls, children }: Props) => {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
+      /* Never one pressed inside the answer box, which keeps its Escape to
+         itself: see Dialog. */
       if (event.key !== 'Escape') return;
 
       setOpen(false);
@@ -38,10 +40,12 @@ const Reveal = ({ labelledBy, controls, children }: Props) => {
     const onPointerDown = ({ target }: PointerEvent): void => {
       const element = target as Element;
       const isOnPortrait = buttonRef.current?.contains(element);
-      const isOnInfoLink =
-        ref.current?.contains(element) && element.closest('a') !== null;
+      /* A link or the answer box's prompt: pressing either is using what the
+         info shows, not dismissing it. */
+      const isOnInfoControl =
+        ref.current?.contains(element) && element.closest('a, button') !== null;
 
-      if (!isOnPortrait && !isOnInfoLink) setOpen(false);
+      if (!isOnPortrait && !isOnInfoControl) setOpen(false);
     };
 
     document.addEventListener('pointerdown', onPointerDown);

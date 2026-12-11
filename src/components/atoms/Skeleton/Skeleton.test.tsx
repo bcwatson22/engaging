@@ -27,12 +27,11 @@ describe('Skeleton', () => {
 
   describe('className', () => {
     it('is added when provided', () => {
-      const { container } = render(<Skeleton className="mockClassName" />);
+      const mockClassName = 'mockClassName';
 
-      expect(hiddenBlocks(container)[0]).toHaveClass(
-        'skeleton',
-        'mockClassName',
-      );
+      const { container } = render(<Skeleton className={mockClassName} />);
+
+      expect(hiddenBlocks(container)[0]).toHaveClass('skeleton', mockClassName);
     });
   });
 });

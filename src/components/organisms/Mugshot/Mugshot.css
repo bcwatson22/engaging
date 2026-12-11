@@ -32,15 +32,33 @@
   }
 }
 
+/* Laid out at the width it has on the largest circle, always, and scaled
+   with the circle below that. Sized to its content instead, as it was, it
+   reflowed as the circle shrank: on a phone the text wrapped to more lines
+   than the circle had room for, and the corners of the block spilled past its
+   edge. The scale keeps the arrangement that fits on the largest circle at
+   every size, so it fits on all of them. tan(atan2()) is how CSS divides one
+   length by another to get the plain number scale needs.
+
+   A fixed width also stops the prompt resizing it. The question being typed
+   doesn't wrap, so with the width left to the content, a long question
+   widened the block and the description above rewrapped as it typed.
+
+   With text enlarged, the info and the circle's largest size grow together,
+   so on a wide screen the scale stays at one and the text keeps its size. On
+   a phone it is scaled to fit like everything else. Not in print, where the
+   info sits in a grid cell of its own. */
 @utility info {
   @apply transition-opacity duration-150;
-  @apply relative z-20 flex max-w-88 flex-col items-center p-2 text-center opacity-0;
+  @apply relative z-20 flex w-88 shrink-0 flex-col items-center p-2 text-center opacity-0;
+
+  scale: min(1, tan(atan2(100cqi, 24rem)));
 
   /* Taps fall through to the reveal button underneath while it is hidden —
      and while it is shown, too, everywhere but the links, so that tapping the
      photo again closes it. */
   @apply pointer-events-none;
-  @apply print:text-start print:opacity-100;
+  @apply print:w-auto print:max-w-88 print:scale-none print:text-start print:opacity-100;
 }
 
 /* Square by aspect ratio rather than by a fixed height, so the box can
@@ -54,14 +72,24 @@
    whenever it outgrew the circle. */
 @utility overview {
   @apply relative mx-auto flex aspect-square w-[calc(100vw-3rem)] max-w-96 items-center justify-center;
+
+  /* The info scales by this box's width, which cqi reads. */
+  container-type: inline-size;
   @apply md:z-20;
   @apply print:mb-8 print:grid print:aspect-auto print:h-auto print:max-h-none print:w-auto print:max-w-none print:grid-cols-2 print:gap-8;
 
   & h2,
   & p,
-  & li {
+  & li,
+  & .prompt {
     @apply translate-y-2 opacity-0 transition-all duration-300;
     @apply motion-off:translate-y-0 motion-off:opacity-100;
+  }
+
+  /* Last in, after the links, and with room above it so it reads as its own
+     thing rather than a fourth link. */
+  & .prompt {
+    @apply mt-6 delay-225;
   }
 
   & h2 {
@@ -133,7 +161,8 @@
   & .info {
     @apply opacity-100;
 
-    & a {
+    & a,
+    & .prompt {
       @apply pointer-events-auto;
     }
 
@@ -152,7 +181,8 @@
 
   & h2,
   & p,
-  & li {
+  & li,
+  & .prompt {
     @apply translate-y-0 opacity-100;
   }
 

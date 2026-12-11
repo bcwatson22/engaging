@@ -22,6 +22,10 @@ const filled = {
   message: 'I would like to talk to you about a role.',
 };
 
+/* An address the browser accepts but the site's pattern doesn't: no dot
+   in the domain. */
+const dotless = 'tom@example';
+
 const setup = ({ result = { outcome: 'sent' } as Result } = {}) => {
   vi.mocked(sendContact).mockResolvedValue(result);
 
@@ -48,7 +52,7 @@ describe('Contact', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     await expect(container).toHaveNoViolations();
@@ -149,7 +153,7 @@ describe('Contact', () => {
     it('rejects an address with no top-level domain, which the service would refuse', async () => {
       const { user } = setup();
 
-      await user.type(field(/email/i), 'tom@example');
+      await user.type(field(/email/i), dotless);
       await user.tab();
 
       expect(field(/email/i)).toHaveAttribute('aria-invalid', 'true');
@@ -158,7 +162,7 @@ describe('Contact', () => {
     it('explains what an address should look like, rather than the browser default', async () => {
       const { user } = setup();
 
-      await user.type(field(/email/i), 'tom@example');
+      await user.type(field(/email/i), dotless);
       await user.tab();
 
       expect(screen.getByText(patternMessage)).toBeInTheDocument();

@@ -19,6 +19,11 @@ vi.mock('next/link', () => ({
 const mockLink = mockCV.onlineLinks[1];
 const { text, target, icon } = mockLink!;
 
+/* A route of the site's own, which NextLink handles. */
+const internal: Link = { ...mockLink!, target: '/contact' };
+
+const inNewTab: Link = { ...mockLink!, newTab: true };
+
 const defaultProps: LinkProps = {
   link: mockLink,
 };
@@ -72,17 +77,17 @@ describe('Link', () => {
 
       it('renders NextLink for any internal route', () => {
         setup({
-          link: { ...mockLink!, target: '/contact' },
+          link: internal,
         });
 
         expect(NextLink).toHaveBeenNthCalledWith(
           1,
-          expect.objectContaining({ href: '/contact' }),
+          expect.objectContaining({ href: internal.target }),
           undefined,
         );
       });
 
-      it("doesn't render NextLink for a file", () => {
+      it(`doesn't render NextLink for a file`, () => {
         setup({
           link: { ...mockLink!, target: '/billy-watson-cv.pdf' },
         });
@@ -91,21 +96,23 @@ describe('Link', () => {
       });
 
       it('passes transitionTypes to NextLink', () => {
+        const transitionTypes = ['nav-forward'];
+
         setup({
-          link: { ...mockLink!, target: '/contact' },
-          transitionTypes: ['nav-forward'],
+          link: internal,
+          transitionTypes,
         });
 
         expect(NextLink).toHaveBeenNthCalledWith(
           1,
-          expect.objectContaining({ transitionTypes: ['nav-forward'] }),
+          expect.objectContaining({ transitionTypes }),
           undefined,
         );
       });
 
       it('passes prefetch to NextLink', () => {
         setup({
-          link: { ...mockLink!, target: '/contact' },
+          link: internal,
           prefetch: true,
         });
 
@@ -116,8 +123,8 @@ describe('Link', () => {
         );
       });
 
-      describe("when it's a URL", () => {
-        it("adds 'url' class", () => {
+      describe(`when it's a URL`, () => {
+        it(`adds 'url' class`, () => {
           setup();
 
           expect(screen.getByRole('link')).toHaveClass('url');
@@ -146,8 +153,8 @@ describe('Link', () => {
         });
       });
 
-      describe("when it's a phone number or email address", () => {
-        it("doesn't add 'url' class", () => {
+      describe(`when it's a phone number or email address`, () => {
+        it(`doesn't add 'url' class`, () => {
           setup({
             link: mockCV.contactLinks[0],
           });
@@ -155,7 +162,7 @@ describe('Link', () => {
           expect(screen.getByRole('link')).not.toHaveClass('url');
         });
 
-        it("doesn't have a data-url", () => {
+        it(`doesn't have a data-url`, () => {
           setup({
             link: mockCV.contactLinks[0],
           });
@@ -176,7 +183,7 @@ describe('Link', () => {
       );
     });
 
-    it("doesn't mark the link by default", () => {
+    it(`doesn't mark the link by default`, () => {
       setup();
 
       expect(screen.getByRole('link', { name: text })).not.toHaveAttribute(
@@ -187,13 +194,13 @@ describe('Link', () => {
 
   describe('newTab', () => {
     it('opens in a new tab', () => {
-      setup({ link: { ...mockLink!, newTab: true } });
+      setup({ link: inNewTab });
 
       expect(screen.getByRole('link')).toHaveAttribute('target', '_blank');
     });
 
     it('cuts the new page off from this one', () => {
-      setup({ link: { ...mockLink!, newTab: true } });
+      setup({ link: inNewTab });
 
       expect(screen.getByRole('link')).toHaveAttribute(
         'rel',
@@ -202,7 +209,21 @@ describe('Link', () => {
     });
 
     it('says so to a screen reader', () => {
-      setup({ link: { ...mockLink!, newTab: true } });
+      setup({ link: inNewTab });
+
+      expect(
+        screen.getByRole('link', {
+          name: new RegExp(`^${text}\\s?\\(opens in new tab\\)$`),
+        }),
+      ).toBeInTheDocument();
+    });
+
+    /* Checked on the text rather than the name. jsdom trims each child's
+       text when it computes a name, so it reads "LinkedIn(opens in new
+       tab)", where Chrome keeps the space and reads "LinkedIn (opens in new
+       tab)". The name can't hold the space here; the text can. */
+    it('puts a space before saying so', () => {
+      setup({ link: inNewTab });
 
       expect(screen.getByRole('link')).toHaveTextContent(
         `${text} (opens in new tab)`,
@@ -211,7 +232,7 @@ describe('Link', () => {
     });
 
     it('keeps the visible label free of trailing space', () => {
-      setup({ link: { ...mockLink!, newTab: true } });
+      setup({ link: inNewTab });
 
       const [label] = screen.getByRole('link').querySelectorAll('span');
 

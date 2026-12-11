@@ -1,16 +1,26 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement, ReactNode } from 'react';
 
 import { Reveal, type RevealProps } from './Reveal';
 
+const headingId = 'mock-heading';
+const infoId = 'mock-info';
+const heading = 'Mock heading';
+
+/* What the mugshot reveals: a heading naming the region, then whatever the
+   case puts in it. */
+const Info = ({ children }: { children?: ReactNode }): ReactElement => (
+  <div id={infoId}>
+    <h2 id={headingId}>{heading}</h2>
+    {children}
+  </div>
+);
+
 const defaultProps: RevealProps = {
-  labelledBy: 'mock-heading',
-  controls: 'mock-info',
-  children: (
-    <div id="mock-info">
-      <h2 id="mock-heading">Mock heading</h2>
-    </div>
-  ),
+  labelledBy: headingId,
+  controls: infoId,
+  children: <Info />,
 };
 
 const setup = (props?: Partial<RevealProps>) => {
@@ -35,16 +45,14 @@ describe('Reveal', () => {
   it('renders a region named by its heading', () => {
     setup();
 
-    expect(
-      screen.getByRole('region', { name: 'Mock heading' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: heading })).toBeInTheDocument();
   });
 
   it('renders its children', () => {
     setup();
 
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Mock heading' }),
+      screen.getByRole('heading', { level: 2, name: heading }),
     ).toBeInTheDocument();
   });
 
@@ -62,7 +70,7 @@ describe('Reveal', () => {
 
       expect(screen.getByRole('button')).toHaveAttribute(
         'aria-controls',
-        'mock-info',
+        infoId,
       );
     });
 
@@ -128,7 +136,7 @@ describe('Reveal', () => {
       const { user } = setup();
 
       await user.click(screen.getByRole('button'));
-      await user.click(screen.getByRole('region', { name: 'Mock heading' }));
+      await user.click(screen.getByRole('region', { name: heading }));
 
       expect(screen.getByRole('button')).toHaveAttribute(
         'aria-expanded',
@@ -136,13 +144,35 @@ describe('Reveal', () => {
       );
     });
 
+    /* The answer box's prompt lives in the info. Pressing it is using what
+       the info shows, so it must not shut the info behind the box. */
+    it('stays open on a press of a button in the info', async () => {
+      const { user } = setup({
+        children: (
+          <Info>
+            <button type="button">Ask about my work</button>
+          </Info>
+        ),
+      });
+
+      await user.click(screen.getByRole('button', { name: /about me/ }));
+      await user.pointer({
+        keys: '[MouseLeft>]',
+        target: screen.getByRole('button', { name: 'Ask about my work' }),
+      });
+
+      expect(screen.getByRole('button', { name: /about me/ })).toHaveAttribute(
+        'aria-expanded',
+        'true',
+      );
+    });
+
     it('stays open on a tap on a link in the info', async () => {
       const { user } = setup({
         children: (
-          <div id="mock-info">
-            <h2 id="mock-heading">Mock heading</h2>
+          <Info>
             <a href="#mock">Mock link</a>
-          </div>
+          </Info>
         ),
       });
 
@@ -175,7 +205,7 @@ describe('Reveal', () => {
   });
 
   describe('dismissing', () => {
-    const regionOf = () => screen.getByRole('region', { name: 'Mock heading' });
+    const regionOf = () => screen.getByRole('region', { name: heading });
 
     it('is not dismissed to begin with', () => {
       setup();
@@ -205,11 +235,10 @@ describe('Reveal', () => {
     it('allows it again once focus moves within it', async () => {
       const { user } = setup({
         children: (
-          <div id="mock-info">
-            <h2 id="mock-heading">Mock heading</h2>
+          <Info>
             <a href="#first">First</a>
             <a href="#second">Second</a>
-          </div>
+          </Info>
         ),
       });
 
@@ -226,10 +255,9 @@ describe('Reveal', () => {
     it('stays dismissed after handing focus back from the links', async () => {
       const { user } = setup({
         children: (
-          <div id="mock-info">
-            <h2 id="mock-heading">Mock heading</h2>
+          <Info>
             <a href="#first">First</a>
-          </div>
+          </Info>
         ),
       });
 
@@ -244,10 +272,9 @@ describe('Reveal', () => {
     it('hands focus from the links back to the toggle', async () => {
       const { user } = setup({
         children: (
-          <div id="mock-info">
-            <h2 id="mock-heading">Mock heading</h2>
+          <Info>
             <a href="#first">First</a>
-          </div>
+          </Info>
         ),
       });
 

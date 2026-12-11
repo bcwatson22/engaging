@@ -47,27 +47,23 @@ const Contact = () => {
   };
 
   const {
-    values,
     errors,
     outcome,
     isPending,
     formRef,
     statusRef,
     submit,
-    onChange,
-    onBlur,
+    register,
+    check,
   } = useContact();
 
   const describedBy = (field: Field): string | undefined =>
     errors[field] ? `${ids[field]}-error` : undefined;
 
   const shared = (field: Field) => ({
-    name: field,
+    ...register(field),
+    ...check(field),
     required: true,
-    value: values[field],
-    onChange,
-    onBlur,
-    'aria-invalid': Boolean(errors[field]),
     'aria-describedby': describedBy(field),
   });
 

@@ -26,10 +26,10 @@ describe('formatDuration', () => {
   /* Two clocks are involved in producing these numbers, so a negative or a
      nonsense one is possible and should not render as "-3s". */
   it.each([
-    ['a negative duration', -1],
-    ['a value that is not a number', Number.NaN],
-    ['an infinite value', Number.POSITIVE_INFINITY],
-  ])('shows %s as unknown', (_label, ms) => {
+    { label: 'a negative duration', ms: -1 },
+    { label: 'a value that is not a number', ms: Number.NaN },
+    { label: 'an infinite value', ms: Number.POSITIVE_INFINITY },
+  ])('shows $label as unknown', ({ ms }) => {
     expect(setup(ms)).toBe('—');
   });
 });

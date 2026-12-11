@@ -15,7 +15,7 @@ const setup = async () => {
   (getData as Mock).mockResolvedValue({
     meta: {
       title: mockTitle,
-      description: "Engineering with {{experience}} years' experience",
+      description: `Engineering with {{experience}} years' experience`,
     },
   });
 
@@ -54,7 +54,7 @@ describe('manifest', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        description: "Engineering with 12 years' experience",
+        description: `Engineering with 12 years' experience`,
       }),
     );
   });

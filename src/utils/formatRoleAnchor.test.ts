@@ -59,9 +59,9 @@ describe('formatRoleAnchor', () => {
   });
 
   it.each([
-    ['mock', mockCV],
-    ['snapshot', snapshotCV],
-  ])('gives every role in the %s CV a unique id', (_label, cv) => {
+    { source: 'mock', cv: mockCV },
+    { source: 'snapshot', cv: snapshotCV },
+  ])('gives every role in the $source CV a unique id', ({ cv }) => {
     const anchors = getAnchors(cv);
 
     expect(new Set(anchors).size).toBe(anchors.length);

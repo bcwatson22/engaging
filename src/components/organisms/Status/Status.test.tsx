@@ -15,6 +15,10 @@ import {
 
 const pdfUrl = 'https://artifacts.example.com/billy-watson-cv.pdf';
 
+const renderedAt = '2026-08-17T09:00:00.000Z';
+const checkedAt = '2026-08-17T11:00:00.000Z';
+const brokenUrl = 'https://a.com';
+
 const recordAt = (
   at: string,
   overrides: Partial<Service.Render> = {},
@@ -28,7 +32,7 @@ const recordAt = (
 });
 
 const check = (overrides: Partial<Service.Check> = {}): Service.Check => ({
-  at: '2026-08-17T11:00:00.000Z',
+  at: checkedAt,
   drifted: false,
   queued: false,
   stale: false,
@@ -36,7 +40,7 @@ const check = (overrides: Partial<Service.Check> = {}): Service.Check => ({
 });
 
 const sweep = (overrides: Partial<Service.Sweep> = {}): Service.Sweep => ({
-  at: '2026-08-17T11:00:00.000Z',
+  at: checkedAt,
   checked: 12,
   problems: [],
   ...overrides,
@@ -46,10 +50,8 @@ const status: Service.Status = {
   links: sweep(),
   integrity: { 'cv-pdf': check(), 'startup-images': check() },
   artifacts: {
-    'cv-pdf': [recordAt('2026-08-17T09:00:00.000Z')],
-    'startup-images': [
-      recordAt('2026-08-17T09:00:00.000Z', { result: '22 startup images' }),
-    ],
+    'cv-pdf': [recordAt(renderedAt)],
+    'startup-images': [recordAt(renderedAt, { result: '22 startup images' })],
   },
   queue: { waiting: 0, pending: 0, dead: 0 },
 };
@@ -60,6 +62,11 @@ const setup = (props?: Partial<StatusProps>) =>
 const withHistory = (history: Service.Render[]): Service.Status => ({
   ...status,
   artifacts: { ...status.artifacts, 'cv-pdf': history },
+});
+
+const withProblems = (problems: Service.LinkResult[]): Service.Status => ({
+  ...status,
+  links: sweep({ problems }),
 });
 
 const withCheck = (found: Service.Check | null): Service.Status => ({
@@ -78,7 +85,7 @@ describe('Status', () => {
     cleanup();
   });
 
-  it('has no detectable WCAG A or AA violations', async () => {
+  it('has no detectable WCAG AA violations', async () => {
     const { container } = setup();
 
     vi.useRealTimers();
@@ -119,7 +126,7 @@ describe('Status', () => {
 
       expect(screen.getAllByText(/GMT/)[0]).toHaveAttribute(
         'datetime',
-        '2026-08-17T09:00:00.000Z',
+        renderedAt,
       );
     });
 
@@ -149,9 +156,7 @@ describe('Status', () => {
 
     it('reads a single attempt in the singular', () => {
       setup({
-        status: withHistory([
-          recordAt('2026-08-17T09:00:00.000Z', { attempts: 1 }),
-        ]),
+        status: withHistory([recordAt(renderedAt, { attempts: 1 })]),
       });
 
       expect(screen.getAllByText(/1 attempt$/i).length).toBeGreaterThan(0);
@@ -160,7 +165,7 @@ describe('Status', () => {
 
   describe('render times', () => {
     const history = [
-      recordAt('2026-08-17T09:00:00.000Z', { durationMs: 20_000 }),
+      recordAt(renderedAt, { durationMs: 20_000 }),
       recordAt('2026-08-16T09:00:00.000Z', { durationMs: 10_000 }),
     ];
 
@@ -263,12 +268,9 @@ describe('Status', () => {
 
     it('says how many did not answer', () => {
       setup({
-        status: {
-          ...status,
-          links: sweep({
-            problems: [{ url: 'https://a.com', status: 404, state: 'broken' }],
-          }),
-        },
+        status: withProblems([
+          { url: brokenUrl, status: 404, state: 'broken' },
+        ]),
       });
 
       expect(screen.getByText(/1 not answering/i)).toBeInTheDocument();
@@ -276,28 +278,20 @@ describe('Status', () => {
 
     it('names the link that failed, so it can be fixed', () => {
       setup({
-        status: {
-          ...status,
-          links: sweep({
-            problems: [{ url: 'https://a.com', status: 404, state: 'broken' }],
-          }),
-        },
+        status: withProblems([
+          { url: brokenUrl, status: 404, state: 'broken' },
+        ]),
       });
 
-      expect(screen.getByText('https://a.com')).toBeInTheDocument();
+      expect(screen.getByText(brokenUrl)).toBeInTheDocument();
       expect(screen.getByText(/did not answer \(404\)/i)).toBeInTheDocument();
     });
 
-    it('shows a blocked host without calling it broken', () => {
+    it('renders a blocked host without calling it broken', () => {
       setup({
-        status: {
-          ...status,
-          links: sweep({
-            problems: [
-              { url: 'https://linkedin.com', status: 999, state: 'blocked' },
-            ],
-          }),
-        },
+        status: withProblems([
+          { url: 'https://linkedin.com', status: 999, state: 'blocked' },
+        ]),
       });
 
       expect(
@@ -308,12 +302,7 @@ describe('Status', () => {
 
     it('omits a status nobody can act on', () => {
       setup({
-        status: {
-          ...status,
-          links: sweep({
-            problems: [{ url: 'https://a.com', status: 0, state: 'broken' }],
-          }),
-        },
+        status: withProblems([{ url: brokenUrl, status: 0, state: 'broken' }]),
       });
 
       expect(screen.getByText(/^did not answer$/i)).toBeInTheDocument();
@@ -374,7 +363,7 @@ describe('Status', () => {
       expect(screen.getByText(/served from storage/i)).toBeInTheDocument();
     });
 
-    it('shows no queue to read', () => {
+    it('renders no queue to read', () => {
       setup({ status: null });
 
       expect(screen.queryByText(/render queue/i)).not.toBeInTheDocument();
@@ -404,7 +393,7 @@ describe('stateOf', () => {
 
 describe('waitOf', () => {
   it('is the elapsed time less the render itself', () => {
-    expect(waitOf(recordAt('2026-08-17T09:00:00.000Z'))).toBe(35_000);
+    expect(waitOf(recordAt(renderedAt))).toBe(35_000);
   });
 
   it('never goes below nothing', () => {
@@ -429,18 +418,16 @@ describe('renderShare', () => {
 });
 
 describe('the render-time chart', () => {
+  /* The latest render, then the one the day before. */
+  const renderedIn = (latest: number, previous: number): Service.Status =>
+    withHistory([
+      recordAt('2026-09-09T12:00:00.000Z', { durationMs: latest }),
+      recordAt('2026-09-08T12:00:00.000Z', { durationMs: previous }),
+    ]);
+
   it('writes out the range the bars are drawn against', () => {
     setup({
-      status: {
-        ...status,
-        artifacts: {
-          ...status.artifacts,
-          'cv-pdf': [
-            recordAt('2026-09-09T12:00:00.000Z', { durationMs: 37_923 }),
-            recordAt('2026-09-08T12:00:00.000Z', { durationMs: 4696 }),
-          ],
-        },
-      },
+      status: renderedIn(37_923, 4696),
     });
 
     expect(screen.getByText('5s to 38s')).toBeInTheDocument();
@@ -448,16 +435,7 @@ describe('the render-time chart', () => {
 
   it('explains a spread wide enough to need it', () => {
     setup({
-      status: {
-        ...status,
-        artifacts: {
-          ...status.artifacts,
-          'cv-pdf': [
-            recordAt('2026-09-09T12:00:00.000Z', { durationMs: 37_923 }),
-            recordAt('2026-09-08T12:00:00.000Z', { durationMs: 4696 }),
-          ],
-        },
-      },
+      status: renderedIn(37_923, 4696),
     });
 
     expect(screen.getByText(/the machine waking/i)).toBeInTheDocument();
@@ -465,16 +443,7 @@ describe('the render-time chart', () => {
 
   it('says nothing about a spread that is ordinary', () => {
     setup({
-      status: {
-        ...status,
-        artifacts: {
-          ...status.artifacts,
-          'cv-pdf': [
-            recordAt('2026-09-09T12:00:00.000Z', { durationMs: 99_922 }),
-            recordAt('2026-09-08T12:00:00.000Z', { durationMs: 67_089 }),
-          ],
-        },
-      },
+      status: renderedIn(99_922, 67_089),
     });
 
     expect(screen.queryByText(/the machine waking/i)).not.toBeInTheDocument();
@@ -483,11 +452,26 @@ describe('the render-time chart', () => {
 
 describe('varies', () => {
   it.each([
-    ['a cold render beside a warm one', 4696, 37_923, true],
-    ['exactly twice over', 1000, 2000, true],
-    ['ordinary variation', 67_089, 99_922, false],
-    ['no renders to compare', 0, 0, false],
-  ])('%s', (_label, fastest, slowest, expected) => {
-    expect(varies(fastest, slowest)).toBe(expected);
+    {
+      spread: 'a cold render beside a warm one',
+      fastest: 4696,
+      slowest: 37_923,
+      isWide: true,
+    },
+    {
+      spread: 'exactly twice over',
+      fastest: 1000,
+      slowest: 2000,
+      isWide: true,
+    },
+    {
+      spread: 'ordinary variation',
+      fastest: 67_089,
+      slowest: 99_922,
+      isWide: false,
+    },
+    { spread: 'no renders to compare', fastest: 0, slowest: 0, isWide: false },
+  ])('$spread', ({ fastest, slowest, isWide }) => {
+    expect(varies(fastest, slowest)).toBe(isWide);
   });
 });

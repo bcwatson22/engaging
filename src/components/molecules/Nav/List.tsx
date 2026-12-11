@@ -86,5 +86,5 @@ const List = ({ links, expand }: Props) => {
   );
 };
 
-export { getDirection, isCurrent, List };
+export { getDirection, isCurrent, List, regeneratedHome };
 export type { Props as ListProps };

@@ -2,6 +2,7 @@ import Image from 'next/image';
 
 import type { Link } from '@/components/atoms/Link/Link';
 import { Details } from '@/components/molecules/Details/Details';
+import { Prompt } from '@/components/molecules/Prompt/Prompt';
 import { Technology } from '@/components/molecules/Technology/Technology';
 import { mugshotDimensions } from '@/constants/dimensions';
 
@@ -47,6 +48,7 @@ const Mugshot = ({
         <h2 id={sectionId}>{heading}</h2>
         <p>{description}</p>
         {links && <Details links={links} />}
+        <Prompt />
       </div>
     </Reveal>
     <Technologies>

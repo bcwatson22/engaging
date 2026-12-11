@@ -78,9 +78,7 @@
      show through. */
   & input,
   & textarea {
-    @apply border-brand-blue bg-brand-light/40 outline-brand-dark block w-full rounded-sm border-2 p-2;
-    @apply dark:border-brand-yellow dark:bg-brand-dark/40 dark:outline-brand-light;
-    @apply focus-visible:outline-2 focus-visible:outline-offset-2;
+    @apply control;
   }
 
   /* Lifted the same way the error text is: raw brand-red is dark enough to
@@ -143,7 +141,7 @@
      sentence, and a colour that says how it went. The row itself still
      collapses, so this only describes what is inside it. */
   & .status > span {
-    @apply outcome-summary;
+    @apply outcome-summary outcome-sentence;
   }
 
   & .status[data-shown='false'] {

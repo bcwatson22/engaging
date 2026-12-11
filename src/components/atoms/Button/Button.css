@@ -78,9 +78,16 @@
       0 100%;
   }
 
-  /* Sized to the text beside it, matching the icon links elsewhere. */
+  /* Sized to the text beside it, matching the icon links elsewhere. Never
+     squeezed: a label long enough to wrap would otherwise take its width from
+     the icon.
+
+     The shared vector utility centres itself absolutely, with top-1/2 and a
+     translate. Both are undone here, the offset as well: left relative, a
+     50% top resolves against any button with a definite height, as in the
+     answer box's sheet on a phone, and pushes the icon off its line. */
   & .vector {
-    @apply relative size-5 translate-none;
+    @apply relative top-auto size-5 shrink-0 translate-none;
   }
 
   /* The hover and focus fill is a background image, which forced colours
