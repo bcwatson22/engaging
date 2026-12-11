@@ -68,7 +68,7 @@
   /* Last in, after the links, and with room above it so it reads as its own
      thing rather than a fourth link. */
   & .prompt {
-    @apply mt-4 delay-225;
+    @apply mt-6 delay-225;
   }
 
   & h2 {
