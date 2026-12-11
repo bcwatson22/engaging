@@ -1,8 +1,11 @@
 import sharp from 'sharp';
 import type { Mock } from 'vitest';
 
+import { mugshot as fallback } from '@/constants/assets';
+import { siteName } from '@/constants/common';
 import { getData } from '@/data/functions/getData';
 import { mockHome } from '@/data/mock/home';
+import type { Home } from '@/queries/home';
 
 import { GET, cacheControl, getImageProps } from './route';
 
@@ -30,15 +33,22 @@ vi.mock('next/og', async () => {
 
 const webpUrl = 'https://example.com/asset/output=format:webp/id';
 
-const setup = () => {
-  (getData as Mock).mockResolvedValue({
-    ...mockHome,
-    mugshot: { ...mockHome.mugshot, image: { url: webpUrl } },
-    technologies: mockHome.technologies.map((item) => ({
-      ...item,
-      icon: { ...item.icon, url: webpUrl },
-    })),
-  });
+const webpHome: Home = {
+  ...mockHome,
+  mugshot: {
+    ...mockHome.mugshot,
+    image: { ...mockHome.mugshot.image, url: webpUrl },
+  },
+  technologies: mockHome.technologies.map((item) => ({
+    ...item,
+    icon: { ...item.icon, url: webpUrl },
+  })),
+};
+
+const pngUrl = webpUrl.replace('webp', 'png');
+
+const setup = (home: Partial<Home> = {}) => {
+  (getData as Mock).mockResolvedValue({ ...webpHome, ...home });
 };
 
 describe('dynamic Open Graph image', () => {
@@ -61,13 +71,52 @@ describe('dynamic Open Graph image', () => {
   });
 
   it('rewrites asset URLs from webp to png', async () => {
-    const { mugshot, technologies } = await getImageProps();
+    const { portrait, icons } = await getImageProps();
 
-    const expected = webpUrl.replace('webp', 'png');
+    expect(portrait).toBe(pngUrl);
+    for (const { url } of icons) expect(url).toBe(pngUrl);
+  });
 
-    expect(mugshot.image.url).toBe(expected);
-    for (const { icon } of technologies) {
-      expect(icon.url).toBe(expected);
-    }
+  it('takes the title and heading from the CMS', async () => {
+    const { title, heading } = await getImageProps();
+
+    expect(title).toBe(mockHome.meta.title);
+    expect(heading).toBe(mockHome.mugshot.heading);
+  });
+
+  it('falls back to the site name without a meta', async () => {
+    setup({ meta: null });
+
+    const { title } = await getImageProps();
+
+    expect(title).toBe(siteName);
+  });
+
+  it('falls back to the held portrait and name without a mugshot', async () => {
+    setup({ mugshot: null });
+
+    const { portrait, heading } = await getImageProps();
+
+    expect(portrait).toBe(fallback.image.url.replace('webp', 'png'));
+    expect(heading).toBe(fallback.heading);
+  });
+
+  it('falls back to the held portrait without an image', async () => {
+    setup({ mugshot: { ...mockHome.mugshot, image: null } });
+
+    const { portrait, heading } = await getImageProps();
+
+    expect(portrait).toBe(fallback.image.url.replace('webp', 'png'));
+    expect(heading).toBe(mockHome.mugshot.heading);
+  });
+
+  it('leaves off a technology without an icon', async () => {
+    const [first, ...rest] = webpHome.technologies;
+
+    setup({ technologies: [{ ...first, icon: null }, ...rest] });
+
+    const { icons } = await getImageProps();
+
+    expect(icons.map(({ id }) => id)).toEqual(rest.map(({ id }) => id));
   });
 });

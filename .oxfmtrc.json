@@ -11,7 +11,9 @@
     "evals/pageSpeedRegression/**/prompt.md",
     "evals/results/**",
     "src/data/snapshot/**",
-    "src/tests/coverage/**"
+    "src/tests/coverage/**",
+    "src/queries/graphql-env.d.ts",
+    "src/queries/schema.graphql"
   ],
   "sortTailwindcss": true
 }

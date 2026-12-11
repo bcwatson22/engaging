@@ -11,11 +11,12 @@ import {
 } from '@/components/atoms/Skeleton/Skeleton';
 import { companyLogoDimensions } from '@/constants/dimensions';
 import { useScrollTrigger } from '@/hooks/useScrollTrigger/useScrollTrigger';
+import type { ResultOf } from '@/queries/graphql';
+
+import type { CompanyFragment } from './Company.fragment';
 
 type Company = Scroll &
-  Pick<Position, 'company'> & {
-    city: string;
-    logo: Asset;
+  ResultOf<typeof CompanyFragment> & {
     sectionId: string;
   };
 
@@ -53,7 +54,7 @@ const Company = ({
 
   return (
     <m.header ref={ref} className="company" {...triggerProps}>
-      {logo?.url && (
+      {logo && (
         <>
           <figure className="company-logo screen-company-logo">
             <Image

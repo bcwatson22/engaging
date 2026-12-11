@@ -3,21 +3,19 @@ import type { MetadataRoute } from 'next';
 import { themeColor } from '@/constants/metadata';
 import { getData } from '@/data/functions/getData';
 import { snapshotHome } from '@/data/snapshot/snapshot';
-import type { Home } from '@/data/types/home';
-import { queryHome } from '@/queries/home';
-import { formatExperience } from '@/utils/formatExperience';
+import { pageHome } from '@/queries/home';
+import { formatMeta } from '@/utils/formatMeta';
 
 const iconSizes = [192, 512];
 
 const manifest = async (): Promise<MetadataRoute.Manifest> => {
-  const {
-    meta: { title, description },
-  } = await getData<Home>(queryHome, 'homes', snapshotHome);
+  const { meta } = await getData(pageHome, snapshotHome);
+  const { title, description } = formatMeta(meta);
 
   return {
     name: title,
     short_name: title,
-    description: formatExperience(description),
+    description,
     start_url: '/',
     display: 'standalone',
     background_color: themeColor,

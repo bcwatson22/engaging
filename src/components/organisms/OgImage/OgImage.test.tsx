@@ -6,12 +6,23 @@ import { OgImage, type OgImageProps } from './OgImage';
 
 const {
   meta: { title },
-  mugshot: { heading },
+  mugshot: { heading, image },
   technologies,
 } = mockHome;
 
+const defaultProps: OgImageProps = {
+  title,
+  heading,
+  portrait: image.url,
+  icons: technologies.map(({ id, name, icon: { url } }) => ({
+    id,
+    name,
+    url,
+  })),
+};
+
 const setup = (props?: Partial<OgImageProps>) =>
-  render(<OgImage {...mockHome} {...props} />);
+  render(<OgImage {...defaultProps} {...props} />);
 
 describe('OgImage', () => {
   beforeEach(() => {
@@ -25,7 +36,7 @@ describe('OgImage', () => {
     expect(screen.getByRole('article')).toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: `Portrait of ${heading}` }),
-    ).toBeInTheDocument();
+    ).toHaveAttribute('src', image.url);
     expect(
       screen.getByRole('heading', { level: 1, name: title }),
     ).toBeInTheDocument();

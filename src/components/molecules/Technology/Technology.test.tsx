@@ -8,12 +8,9 @@ import {
   type TechnologyProps,
 } from './Technology';
 
-const { name, icon } = mockHome.technologies[0];
+const defaultProps: TechnologyProps = mockHome.technologies[0];
 
-const defaultProps: TechnologyProps = {
-  name,
-  icon,
-};
+const { name, icon } = mockHome.technologies[0];
 
 const setup = (props?: Partial<TechnologyProps>) =>
   render(<Technology {...defaultProps} {...props} />);

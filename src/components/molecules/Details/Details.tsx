@@ -3,7 +3,7 @@ import { Link, LinkSkeleton } from '@/components/atoms/Link/Link';
 import { SkeletonLine } from '@/components/atoms/Skeleton/Skeleton';
 
 type Props = {
-  address?: Address;
+  address?: Address | null;
   links: Link[];
 };
 
@@ -37,8 +37,8 @@ const Details = ({ address, links }: Props) => (
     {address && <Address address={address} />}
     <address className="nav">
       <ul>
-        {links?.map((link) => (
-          <li key={link?.id}>
+        {links.map((link) => (
+          <li key={link.id}>
             <Link link={link} />
           </li>
         ))}

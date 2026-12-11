@@ -1,7 +1,9 @@
-import type { CV } from '../types/cv';
+import type { CV } from '../../queries/cv.ts';
 
-export const mockCV: CV = {
+export const mockCV = {
+  id: 'cv',
   meta: {
+    id: 'meta',
     title: 'Billy Watson',
     description: `Creative, personable and collaborative Front End Engineer with over {{experience}} years' experience including Next, Node, React (+ Native) and TypeScript.`,
     keywords: [
@@ -18,13 +20,16 @@ export const mockCV: CV = {
     ],
   },
   logoLightBackground: {
+    id: 'logo-light',
     url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2lwg36w435n08l6stxnouwg',
   },
   logoDarkBackground: {
+    id: 'logo-dark',
     url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2lwgbp33vv706mhpi2qr6yu',
   },
   intro: `A creative, responsible, motivated Front End Engineer from the Peak District with {{experience}} years' experience including React (+ Native), Next, Node and TypeScript.\n\nI've worked in both agency and client side roles, and graduated with a 1st from Leeds Met University. My interests include scuba diving and mountain biking.`,
   address: {
+    id: 'address',
     streetAddress: '20 Perigree Road',
     locality: 'Sheffield',
     region: 'South Yorkshire',
@@ -47,8 +52,10 @@ export const mockCV: CV = {
   ],
   gigs: [
     {
+      id: 'pets-at-home',
       company: 'Pets at Home',
       logo: {
+        id: 'pets-at-home-logo',
         url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/clubdz0os36r608mjw4nvs4jt',
       },
       city: 'Handforth',
@@ -84,8 +91,10 @@ export const mockCV: CV = {
       ],
     },
     {
+      id: 'iam-cloud',
       company: 'IAM Cloud',
       logo: {
+        id: 'iam-cloud-logo',
         url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2okf596agth07lbn517p2qj',
       },
       city: 'Huddersfield',
@@ -108,8 +117,10 @@ export const mockCV: CV = {
       ],
     },
     {
+      id: 'pollen',
       company: 'Pollen',
       logo: {
+        id: 'pollen-logo',
         url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2nfyqfdiebo06mhdai9k5rh',
       },
       city: 'London',
@@ -132,8 +143,10 @@ export const mockCV: CV = {
       ],
     },
     {
+      id: 'absurd',
       company: 'Absurd',
       logo: {
+        id: 'absurd-logo',
         url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2lqorpg1lfh08l6x1lw804x',
       },
       city: 'Manchester',
@@ -171,8 +184,10 @@ export const mockCV: CV = {
       ],
     },
     {
+      id: 'plusnet',
       company: 'Plusnet',
       logo: {
+        id: 'plusnet-logo',
         url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2ng5fs1ih2j06mhqvaqpfcp',
       },
       city: 'Sheffield',
@@ -194,8 +209,10 @@ export const mockCV: CV = {
       ],
     },
     {
+      id: 'havas-lynx',
       company: 'Havas Lynx',
       logo: {
+        id: 'havas-lynx-logo',
         url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2lqmy9a1kuq08l61zq7supx',
       },
       city: 'Manchester',
@@ -245,30 +262,33 @@ export const mockCV: CV = {
   skills: `Through my wealth of experience - across agency, in-house and freelance roles - I've gained a vast array of skillsets and expertise in a range of web and native technologies. I specialise in JavaScript and have thorough experience of using modern techniques and frameworks including React, Vue and Angular; but also have the thirst and drive to learn new skills and develop my knowledge to stay at the cutting edge.\n\nAs a T-shaped engineer, I value collaboration with members of the wider project team across different disciplines. Having experience of leading teams and mentoring other engineers, I also find the management side of the job really rewarding, while at the same time cherishing the technical challenge of being an expert engineer. I am passionate about usability and accessibility and how these enhance UX. I am also highly skilled in using creative software including Figma, Sketch and Photoshop.`,
   qualifications: [
     {
+      id: 'leeds-metropolitan-university',
       institution: 'Leeds Metropolitan University',
-      location: 'West Yorkshire',
       dates: ['2009-09-01', '2012-05-31'],
       description: 'First Class BSc (Hons) in Multimedia Technology',
     },
     {
+      id: 'lady-manners-school',
       institution: 'Lady Manners School',
-      location: 'Derbyshire',
       dates: ['2001-09-01', '2008-05-31'],
       description: '12 GCSEs and 3 A-Levels',
     },
   ],
   onlineLinks: [
     {
+      id: 'portfolio',
       text: 'Portfolio',
       target: '/',
       icon: 'Website',
     },
     {
+      id: 'linkedin',
       text: 'LinkedIn',
       target: 'https://linkedin.com/in/watsonbilly',
       icon: 'Profile',
     },
     {
+      id: 'github',
       text: 'Github',
       target: 'https://github.com/bcwatson22',
       icon: 'Repo',
@@ -281,6 +301,7 @@ export const mockCV: CV = {
       role: 'Head of Software',
       company: 'Pets at Home',
       link: {
+        id: 'reference-1',
         text: 'LinkedIn',
         target: 'https://linkedin.com/in/tom-tollafield-9732ba18 ',
         icon: 'Profile',
@@ -292,6 +313,7 @@ export const mockCV: CV = {
       role: 'Engineering Manager',
       company: 'Pollen',
       link: {
+        id: 'reference-2',
         text: 'LinkedIn',
         target: 'https://linkedin.com/in/mattiabattiston ',
         icon: 'Profile',
@@ -303,10 +325,11 @@ export const mockCV: CV = {
       role: 'Technical Director',
       company: 'Absurd',
       link: {
+        id: 'reference-3',
         text: 'LinkedIn',
         target: 'https://linkedin.com/in/rob-dorsett-6b4378b0 ',
         icon: 'Profile',
       },
     },
   ],
-};
+} satisfies CV;

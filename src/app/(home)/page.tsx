@@ -10,35 +10,30 @@ import { appleWebApp, metadata, viewport } from '@/constants/metadata';
 import { getStartupImages } from '@/constants/startupImages';
 import { getData } from '@/data/functions/getData';
 import { snapshotHome } from '@/data/snapshot/snapshot';
-import type { Home } from '@/data/types/home';
-import { queryHome } from '@/queries/home';
-import { formatExperience } from '@/utils/formatExperience';
+import { pageHome } from '@/queries/home';
+import { formatMeta } from '@/utils/formatMeta';
 
 const pageNameLower = 'home';
-const pageNamePlural = 'homes';
 
 const generateMetadata = async (): Promise<Metadata> => {
-  const {
-    meta: { title, description, keywords },
-  } = await getData<Home>(queryHome, pageNamePlural, snapshotHome);
-
-  const formattedDescription = formatExperience(description);
+  const { meta } = await getData(pageHome, snapshotHome);
+  const { title, description, keywords } = formatMeta(meta);
 
   return {
     title,
-    description: formattedDescription,
+    description,
     keywords,
     ...metadata,
     openGraph: {
       ...metadata.openGraph,
       title,
-      description: formattedDescription,
+      description,
       siteName: title,
     },
     twitter: {
       ...metadata.twitter,
       title,
-      description: formattedDescription,
+      description,
     },
     appleWebApp: {
       ...appleWebApp,
@@ -48,13 +43,10 @@ const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const HomePage = async () => {
-  const data = await getData<Home>(queryHome, pageNamePlural, snapshotHome);
+  const data = await getData(pageHome, snapshotHome);
 
-  const {
-    meta: { title },
-    mugshot,
-    technologies,
-  } = data;
+  const { meta, mugshot, technologies } = data;
+  const { title } = formatMeta(meta);
 
   return (
     <Transition>
@@ -62,7 +54,7 @@ const HomePage = async () => {
       <Box>
         <main id="main" className="home grow">
           <h1 className="sr-only">{title}</h1>
-          <Mugshot mugshot={mugshot} technologies={technologies} />
+          {mugshot && <Mugshot mugshot={mugshot} technologies={technologies} />}
           <Suspense>
             <Particles />
           </Suspense>

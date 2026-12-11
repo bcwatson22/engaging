@@ -13,8 +13,7 @@ import { themeColor } from '@/constants/metadata';
 import { getStartupImages } from '@/constants/startupImages';
 import { getData } from '@/data/functions/getData';
 import { mockCV } from '@/data/mock/cv';
-import type { CV } from '@/data/types/cv';
-import { queryCV } from '@/queries/cv';
+import { pageCV, type CV } from '@/queries/cv';
 
 import CVPage, { generateMetadata, generateViewport } from './page';
 
@@ -153,8 +152,7 @@ describe('CVPage', () => {
 
     expect(getData).toHaveBeenNthCalledWith(
       1,
-      queryCV,
-      'cvs',
+      pageCV,
       expect.objectContaining({
         logoLightBackground: expect.objectContaining({
           url: expect.any(String),

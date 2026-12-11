@@ -41,7 +41,7 @@ const getDirection = (
 const List = ({ links, expand }: Props) => {
   const pathname = usePathname();
   const currentIndex = links.findIndex((link) =>
-    isCurrent(pathname, link!.target),
+    isCurrent(pathname, link.target),
   );
 
   const isIdle = useIdle();
@@ -52,7 +52,7 @@ const List = ({ links, expand }: Props) => {
         const current = index === currentIndex;
 
         const item = (
-          <li key={link?.target}>
+          <li key={link.target}>
             {expand && current && (
               <ViewTransition name="nav-pill">
                 <span className="nav-pill" aria-hidden />
@@ -72,7 +72,7 @@ const List = ({ links, expand }: Props) => {
 
         return expand ? (
           <ViewTransition
-            key={link?.target}
+            key={link.target}
             name={`nav-${index}`}
             default="nav-item"
           >

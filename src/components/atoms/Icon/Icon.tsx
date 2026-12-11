@@ -26,6 +26,8 @@ import {
 } from '@heroicons/react/24/outline';
 import { ForwardRefExoticComponent, SVGProps } from 'react';
 
+import type { graphql } from '@/queries/graphql';
+
 const iconOptions = [
   'Book',
   'Check',
@@ -54,6 +56,13 @@ const iconOptions = [
 ] as const;
 
 type Icon = (typeof iconOptions)[number];
+
+/* Hygraph's Icon enum has to stay a subset of the site's icons. A default
+   type argument must satisfy its constraint, so an icon added in the CMS
+   without one here fails the type check, rather than a link rendering with
+   no icon. */
+type CmsIcon<Value extends Icon = ReturnType<typeof graphql.scalar<'Icon'>>> =
+  Value;
 
 type Props = {
   icon: Icon;
@@ -105,4 +114,4 @@ const Icon = ({ icon, className, isHidden = true }: Props) => {
 };
 
 export { Icon, iconOptions };
-export type { Props as IconProps };
+export type { CmsIcon, Props as IconProps };

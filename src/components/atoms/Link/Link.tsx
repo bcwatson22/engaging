@@ -3,19 +3,25 @@ import { ComponentPropsWithRef, HTMLAttributeAnchorTarget } from 'react';
 
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Skeleton, SkeletonLine } from '@/components/atoms/Skeleton/Skeleton';
+import type { ResultOf } from '@/queries/graphql';
+
+import type { LinkFragment } from './Link.fragment';
 
 type Inner = {
   text: string;
-  icon: Icon;
+  icon: Icon | null;
   newTab?: boolean;
 };
 
-type Link =
-  | (ID &
-      Inner & {
-        target: string;
-      })
-  | null;
+type CmsLink = ResultOf<typeof LinkFragment>;
+
+/* The site's own links (navigation, the contact fallback) share this shape
+   without coming from the CMS, so they need no id and can use any of the
+   site's icons. A CMS link's icon is optional, and one without renders as
+   text alone, without the padding the icon sits in. */
+type Link = Omit<CmsLink, 'id' | 'icon'> &
+  Partial<Pick<CmsLink, 'id'>> &
+  Pick<Inner, 'icon' | 'newTab'>;
 
 type Props = {
   link: Link;
@@ -39,7 +45,7 @@ const LinkSkeleton = () => (
 
 const Inner = ({ text, icon, newTab = false }: Inner) => (
   <>
-    <Icon icon={icon} className="vector" />
+    {icon && <Icon icon={icon} className="vector" />}
     <span>
       {text}
       {newTab && <span className="sr-only"> (opens in new tab)</span>}
@@ -54,7 +60,7 @@ const Link = ({
   prefetch,
   transitionTypes,
 }: Props) => {
-  const { target, text, icon, newTab = false } = link!;
+  const { target, text, icon, newTab = false } = link;
 
   const isLocal = target === '/';
   const isInternal = target.startsWith('/') && !/\.[a-z0-9]+$/i.test(target);
@@ -68,7 +74,7 @@ const Link = ({
 
   const outerProps: Shared = {
     href: target,
-    className: `link icon${displayUrl ? ' url' : ''}${
+    className: `link${icon ? ' icon' : ''}${displayUrl ? ' url' : ''}${
       className ? ' ' + className : ''
     }`,
     'data-url': displayUrl,

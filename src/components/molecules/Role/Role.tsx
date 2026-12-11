@@ -6,14 +6,12 @@ import {
   SkeletonHeading,
   SkeletonLine,
 } from '@/components/atoms/Skeleton/Skeleton';
+import type { ResultOf } from '@/queries/graphql';
 import { formatRoleAnchor } from '@/utils/formatRoleAnchor';
 
-type Role = ID &
-  Pick<Position, 'role'> & {
-    dates: string[];
-    bullets: string[];
-    capacity: string;
-  };
+import type { RoleFragment } from './Role.fragment';
+
+type Role = ResultOf<typeof RoleFragment>;
 
 type Props = Role &
   Pick<Position, 'company'> & {

@@ -1,8 +1,10 @@
 import { writeFile } from 'fs/promises';
 import path from 'path';
 
-import { queryCV } from '../queries/cv.js';
-import { queryHome } from '../queries/home.js';
+import { print } from '@0no-co/graphql.web';
+
+import { pageCV } from '../queries/cv.js';
+import { pageHome } from '../queries/home.js';
 import { saveSnapshot, errorMessage, snapshotDir } from './saveSnapshot.js';
 
 /* Mocked at the module boundary rather than spied on: this is the structural
@@ -80,14 +82,20 @@ describe('saveSnapshot', () => {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ query: queryHome }),
+        body: JSON.stringify({
+          query: print(pageHome.query),
+          variables: pageHome.variables,
+        }),
         cache: 'no-store',
       });
       expect(fetchMock).toHaveBeenNthCalledWith(
         2,
         endpoint,
         expect.objectContaining({
-          body: JSON.stringify({ query: queryCV }),
+          body: JSON.stringify({
+            query: print(pageCV.query),
+            variables: pageCV.variables,
+          }),
         }),
       );
     });

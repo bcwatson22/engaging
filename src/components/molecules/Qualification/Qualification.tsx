@@ -1,13 +1,11 @@
 import { Suspense, useId } from 'react';
 
 import { Dates } from '@/components/atoms/Dates/Dates';
+import type { ResultOf } from '@/queries/graphql';
 
-type Qualification = ID & {
-  institution: string;
-  location: string;
-  dates: string[];
-  description: string;
-};
+import type { QualificationFragment } from './Qualification.fragment';
+
+type Qualification = ResultOf<typeof QualificationFragment>;
 
 type Props = Qualification;
 

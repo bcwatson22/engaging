@@ -1,6 +1,6 @@
 import { mockCV } from '@/data/mock/cv';
 import { snapshotCV } from '@/data/snapshot/snapshot';
-import type { CV } from '@/data/types/cv';
+import type { CV } from '@/queries/cv';
 
 import { type RoleAnchor, formatRoleAnchor } from './formatRoleAnchor';
 

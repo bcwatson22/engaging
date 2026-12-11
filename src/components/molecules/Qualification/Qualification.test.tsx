@@ -9,14 +9,9 @@ vi.mock('@/components/atoms/Dates/Dates', () => ({
   Dates: vi.fn<typeof import('@/components/atoms/Dates/Dates').Dates>(),
 }));
 
-const { institution, location, dates, description } = mockCV.qualifications[0];
+const defaultProps: QualificationProps = mockCV.qualifications[0];
 
-const defaultProps: QualificationProps = {
-  institution,
-  location,
-  dates,
-  description,
-};
+const { institution, dates, description } = defaultProps;
 
 const setup = (props?: Partial<QualificationProps>) =>
   render(<Qualification {...defaultProps} {...props} />);

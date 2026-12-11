@@ -33,7 +33,7 @@ vi.mock(
 
 const { company, logo, city, roles } = mockCV.gigs[0];
 
-const defaultProps: GigProps = { company, logo, city, roles, delay: 0 };
+const defaultProps: GigProps = { ...mockCV.gigs[0], delay: 0 };
 
 const setup = (props?: Partial<GigProps>) =>
   render(<Gig {...defaultProps} {...props} />);

@@ -5,11 +5,11 @@ import {
   OgImage,
   type OgImageProps,
 } from '@/components/organisms/OgImage/OgImage';
+import { mugshot as fallback } from '@/constants/assets';
 import { getData } from '@/data/functions/getData';
 import { snapshotHome } from '@/data/snapshot/snapshot';
-import type { Home } from '@/data/types/home';
-import { queryHome } from '@/queries/home';
-import { formatExperience } from '@/utils/formatExperience';
+import { pageHome } from '@/queries/home';
+import { formatMeta } from '@/utils/formatMeta';
 import { fontFamily, loadFont } from '@/utils/loadFont';
 
 const replaceImageFormat = (
@@ -18,28 +18,19 @@ const replaceImageFormat = (
   target = 'png',
 ): string => value.replace(current, target);
 
+/* The portrait falls back to the one the error page holds, and a technology
+   without an icon is left off the card rather than drawn as a gap. */
 const getImageProps = async (): Promise<OgImageProps> => {
-  const home = await getData<Home>(queryHome, 'homes', snapshotHome);
+  const { meta, mugshot, technologies } = await getData(pageHome, snapshotHome);
+  const { url } = mugshot?.image ?? fallback.image;
 
   return {
-    ...home,
-    meta: {
-      ...home.meta,
-      description: formatExperience(home.meta.description),
-    },
-    mugshot: {
-      ...home.mugshot,
-      image: {
-        url: replaceImageFormat(home.mugshot.image.url),
-      },
-    },
-    technologies: home.technologies.map((item) => ({
-      ...item,
-      icon: {
-        ...item.icon,
-        url: replaceImageFormat(item.icon.url),
-      },
-    })),
+    title: formatMeta(meta).title,
+    heading: mugshot?.heading ?? fallback.heading,
+    portrait: replaceImageFormat(url),
+    icons: technologies.flatMap(({ id, name, icon }) =>
+      icon ? [{ id, name, url: replaceImageFormat(icon.url) }] : [],
+    ),
   };
 };
 

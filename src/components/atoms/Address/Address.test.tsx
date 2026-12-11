@@ -37,7 +37,13 @@ describe('Address', () => {
     it(`renders full address details when it's true`, () => {
       setup({ isFull: true });
 
-      for (const value of Object.values(mockCV.address))
+      for (const value of [
+        streetAddress,
+        locality,
+        region,
+        postalCode,
+        countryName,
+      ])
         expect(screen.getByText(value)).toBeInTheDocument();
 
       expect(screen.queryByText(basedInText)).not.toBeInTheDocument();
