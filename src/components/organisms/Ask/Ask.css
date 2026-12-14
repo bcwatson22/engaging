@@ -239,7 +239,16 @@ html:has(.ask-dialog[open]) {
   }
 
   & .answer > div {
-    @apply flex flex-col gap-3;
+    @apply relative flex flex-col gap-3;
+  }
+
+  /* The marker Answer keeps in view while the answer streams. Out of the
+     flow, so it adds no gap of its own, and pinned to the bottom so it follows
+     whatever comes last: the text, the sources or the outcome. The margin
+     leaves a little room under the newest line rather than holding it hard
+     against the edge, and keeps the marker clearly on screen once there. */
+  & .answer .end {
+    @apply absolute bottom-0 scroll-mb-6;
   }
 
   /* As the contact form's status does: a collapsed row is still a flex item

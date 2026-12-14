@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef } from 'react';
 
 import { Icon } from '@/components/atoms/Icon/Icon';
 import { Link } from '@/components/atoms/Link/Link';
@@ -58,6 +58,21 @@ const bringIntoView = async (
   });
 };
 
+/* The bottom of what can be seen around an element: the edge of whatever
+   scrolls it, as the dialog's panel does, or else the window's. */
+const visibleBottomOf = (element: HTMLElement): number => {
+  for (
+    let parent = element.parentElement;
+    parent;
+    parent = parent.parentElement
+  ) {
+    if (/auto|scroll/.test(getComputedStyle(parent).overflowY))
+      return parent.getBoundingClientRect().bottom;
+  }
+
+  return window.innerHeight;
+};
+
 /* The part of the answer box that needs JavaScript: sending the question and
    showing the answer as it streams. Loaded on demand by Loader, so none of
    this is in the home page's first load. */
@@ -66,6 +81,9 @@ const Answer = () => {
   const sourcesId = useId();
   const { outcome, question, text, citations, headingRef } = useAsk();
   const sectionRef = useRef<HTMLElement>(null);
+  const endRef = useRef<HTMLSpanElement>(null);
+  /* How far down the answer its end sat at the last update. */
+  const heightRef = useRef<number>(0);
 
   const isShown = outcome !== 'idle';
   const isStreaming = outcome === 'streaming';
@@ -77,6 +95,32 @@ const Answer = () => {
     if (isStreaming)
       void bringIntoView(sectionRef.current!, headingRef.current!);
   }, [isStreaming, question, headingRef]);
+
+  /* The answer streams in faster than it can be read on a phone, and its
+     newest words landed below the fold. So while the end of the answer is on
+     screen, it is kept there as each piece arrives, as a chat does. Scrolling
+     back up to reread leaves the end behind, and the answer stops following
+     until it is scrolled back down to.
+
+     Whether the end was on screen is worked out on each update, from how far
+     below the visible edge it now sits less how far the new text pushed it.
+     An observer watching it lagged behind: a piece of text arriving between a
+     scroll and the observer's next report pulled the answer back down, out
+     from under a finger still dragging it up.
+
+     Before paint, so the end never shows out of place. Instant even with
+     motion on: a smooth scroll restarted for every piece of text would trail
+     behind it. */
+  useLayoutEffect(() => {
+    const end = endRef.current!;
+    const pushed = end.offsetTop - heightRef.current;
+    const below = end.getBoundingClientRect().bottom - visibleBottomOf(end);
+
+    heightRef.current = end.offsetTop;
+
+    if (below - pushed <= 0)
+      end.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [text, citations, outcome]);
 
   return (
     <>
@@ -131,6 +175,8 @@ const Answer = () => {
               <span>{messages[outcome]}</span>
             </p>
           )}
+
+          <span ref={endRef} className="end" />
         </div>
       </section>
 
