@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import ReactMarkdown from 'react-markdown';
 
+import { Markdown } from '@/components/atoms/Markdown/Markdown';
 import { Particles } from '@/components/atoms/Particles/Particles';
 import { Transition } from '@/components/atoms/Transition/Transition';
 import { Details } from '@/components/molecules/Details/Details';
@@ -110,7 +110,7 @@ const CVPage = async () => {
                   both headings: see the contracts table in the system
                   CLAUDE.md. */}
               <Section heading="AI experience" margin="0px" delay={0.1}>
-                <ReactMarkdown>{aiExperience}</ReactMarkdown>
+                <Markdown>{aiExperience}</Markdown>
               </Section>
               <Section heading="Employment" margin="0px">
                 {gigs?.map((gig, index) => (
@@ -123,7 +123,7 @@ const CVPage = async () => {
                 ))}
               </Section>
               <Section heading="Skills">
-                <ReactMarkdown>{skills}</ReactMarkdown>
+                <Markdown>{skills}</Markdown>
               </Section>
               <Section heading="Qualifications">
                 {qualifications?.map((qualification) => (
