@@ -27,9 +27,12 @@
     top: -5rem;
   }
 
+  /* 28px from one company's last bullet to the next logo in print, rather
+     than 40px: a little more than between sections (cv.css), so each company
+     still reads as its own block. */
   &:not(:last-of-type) {
     @apply mb-8 pb-4;
     @apply lg:mb-12;
-    @apply print:pb-2;
+    @apply print:mb-5 print:pb-2;
   }
 }

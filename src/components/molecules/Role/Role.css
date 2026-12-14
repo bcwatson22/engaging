@@ -17,6 +17,13 @@
   & h4 {
     @apply print:font-bold;
   }
+
+  /* In the PDF, the title and dates stay with the first bullets, rather than
+     ending one page with the next page starting on the bullets alone. */
+  & h4,
+  & h4 + div {
+    @apply print:break-after-avoid;
+  }
 }
 
 @utility multiple {

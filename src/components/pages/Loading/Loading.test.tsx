@@ -82,7 +82,7 @@ describe('Loading', () => {
   it('renders sections', () => {
     setup();
 
-    const sections = ['Digits', 'Experience'];
+    const sections = ['Digits', 'Employment'];
 
     for (const [index, value] of sections.entries())
       expect(Section).toHaveBeenNthCalledWith(

@@ -23,6 +23,7 @@ const queryCV = graphql(
         }
         ...Logo
         intro
+        aiExperience
         address {
           ...Address
         }

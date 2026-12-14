@@ -16,7 +16,7 @@ const Loading = () => (
             <Section heading="Digits" margin="0px">
               <DetailsSkeleton hasParagraph={true} />
             </Section>
-            <Section heading="Experience" margin="0px">
+            <Section heading="Employment" margin="0px">
               {[...Array(3).keys()].map((key) => (
                 <GigSkeleton key={key} />
               ))}

@@ -27,6 +27,7 @@ export const mockCV = {
     id: 'logo-dark',
     url: 'https://eu-west-2.graphassets.com/clua49x6o2fv607l98axy16wb/cm2lwgbp33vv706mhpi2qr6yu',
   },
+  aiExperience: `I've moved my AI use from assistance to agents, on one principle: the model proposes, and something that isn't a model checks.\n\nI'm now applying that to user-facing AI.`,
   intro: `A creative, responsible, motivated Front End Engineer from the Peak District with {{experience}} years' experience including React (+ Native), Next, Node and TypeScript.\n\nI've worked in both agency and client side roles, and graduated with a 1st from Leeds Met University. My interests include scuba diving and mountain biking.`,
   address: {
     id: 'address',
