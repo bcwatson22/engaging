@@ -20,6 +20,12 @@ type SetupOptions = {
   isReduced: boolean;
   /* The answer's opening, as a transition still running on it. */
   opening?: Promise<Animation>;
+  /* Where the end of the answer sits from the top of the window, which is
+     768px tall in jsdom. Far below it unless a test says otherwise. */
+  endAt: number;
+  /* The bottom edge of a scrolling panel around the answer, as the dialog
+     has, if there is one. */
+  panelBottom?: number;
 };
 
 const question = 'What does the Go worker render?';
@@ -55,6 +61,7 @@ const setup = (options?: Partial<SetupOptions>) => {
     result: answered(),
     isPaused: false,
     isReduced: false,
+    endAt: offScreen,
     ...options,
   };
 
@@ -78,8 +85,37 @@ const setup = (options?: Partial<SetupOptions>) => {
 
   const scrollIntoView = vi.spyOn(Element.prototype, 'scrollIntoView');
 
+  let endAt = setupOptions.endAt;
+  const rectOf = Element.prototype.getBoundingClientRect;
+  const rectAt = (bottom: number): DOMRect =>
+    ({
+      x: 0,
+      y: bottom,
+      top: bottom,
+      right: 0,
+      bottom,
+      left: 0,
+      width: 0,
+      height: 0,
+      toJSON: () => ({}),
+    }) as DOMRect;
+
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: Element): DOMRect {
+      if (this.classList.contains('end')) return rectAt(endAt);
+      if (this.classList.contains('scroller'))
+        return rectAt(setupOptions.panelBottom!);
+
+      return rectOf.call(this);
+    },
+  );
+
+  const scrollAway = (): void => {
+    endAt = offScreen;
+  };
+
   const user = userEvent.setup();
-  const rendered = render(
+  const box = (
     <Box>
       <Form>
         <label htmlFor="ask-field">Your question</label>
@@ -87,7 +123,16 @@ const setup = (options?: Partial<SetupOptions>) => {
         <button type="submit">Ask</button>
       </Form>
       <Answer />
-    </Box>,
+    </Box>
+  );
+  const rendered = render(
+    setupOptions.panelBottom === undefined ? (
+      box
+    ) : (
+      <div className="scroller" style={{ overflowY: 'auto' }}>
+        {box}
+      </div>
+    ),
   );
 
   const ask = async (typed: string = question): Promise<void> => {
@@ -98,7 +143,7 @@ const setup = (options?: Partial<SetupOptions>) => {
     await user.click(screen.getByRole('button', { name: 'Ask' }));
   };
 
-  return { ...rendered, user, ask, scrollIntoView };
+  return { ...rendered, user, ask, scrollIntoView, scrollAway };
 };
 
 const answer = () => screen.getByRole('region', { name: question });
@@ -116,6 +161,12 @@ const transition = () => {
 
   return { opening, opened, cut };
 };
+
+/* Far below jsdom's 768px window. */
+const offScreen = 10_000;
+
+/* How the end of the answer is kept on screen as it streams. */
+const following = { block: 'nearest', behavior: 'instant' };
 
 const heading = () => screen.getByRole('heading', { level: 3, name: question });
 
@@ -233,6 +284,51 @@ describe('Answer', () => {
         behavior: 'instant',
       }),
     );
+  });
+
+  it('keeps the end of the answer in view as it streams in', async () => {
+    const { ask, scrollIntoView } = setup({ endAt: 0 });
+
+    await ask();
+    await screen.findByRole('list', { name: 'Sources' });
+
+    expect(scrollIntoView).toHaveBeenLastCalledWith(following);
+  });
+
+  it('stops following once the end is scrolled out of view', async () => {
+    const partial = 'Partly there';
+    let release = (): void => undefined;
+    const wait = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { ask, scrollIntoView, scrollAway } = setup({
+      endAt: 0,
+      result: streamOf(
+        [{ type: 'delta', text: partial }, { type: 'done' }],
+        wait,
+      ),
+    });
+
+    await ask();
+    await within(answer()).findByText(partial);
+
+    scrollAway();
+    scrollIntoView.mockClear();
+    release();
+
+    expect(await within(answer()).findByText(messages.declined)).toBeVisible();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  /* On screen as far as the window goes, but below the bottom of the
+     dialog's panel, which is what can actually be seen. */
+  it('stays put when the end is below the panel the answer scrolls in', async () => {
+    const { ask, scrollIntoView } = setup({ endAt: 500, panelBottom: 400 });
+
+    await ask();
+    await screen.findByRole('list', { name: 'Sources' });
+
+    expect(scrollIntoView).not.toHaveBeenCalledWith(following);
   });
 
   it('renders the answer as formatted text', async () => {
