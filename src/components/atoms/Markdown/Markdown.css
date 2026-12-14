@@ -1,0 +1,13 @@
+@utility inline-link {
+  /* `&.link` outranks the link atom's own span rule, whichever order the two
+     utilities are emitted in. */
+  &.link span {
+    /* The atom spaces its text from an icon, which a link mid-sentence
+       doesn't have. */
+    @apply ml-0;
+
+    /* The underline is a background, and the PDF is printed without
+       backgrounds, so print draws a real one in its place. */
+    @apply print:decoration-brand-blue print:underline print:decoration-2 print:underline-offset-4;
+  }
+}

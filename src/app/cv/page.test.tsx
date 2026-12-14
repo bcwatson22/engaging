@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import ReactMarkdown from 'react-markdown';
 import type { Mock } from 'vitest';
 
+import { Markdown } from '@/components/atoms/Markdown/Markdown';
 import { Particles } from '@/components/atoms/Particles/Particles';
 import { Details } from '@/components/molecules/Details/Details';
 import { Header } from '@/components/molecules/Header/Header';
@@ -17,9 +17,9 @@ import { pageCV, type CV } from '@/queries/cv';
 
 import CVPage, { generateMetadata, generateViewport } from './page';
 
-vi.mock('react-markdown', () => ({
-  default: vi
-    .fn<typeof import('react-markdown').default>()
+vi.mock('@/components/atoms/Markdown/Markdown', () => ({
+  Markdown: vi
+    .fn<typeof import('@/components/atoms/Markdown/Markdown').Markdown>()
     .mockImplementation(({ children }) => <>{children}</>),
 }));
 
@@ -236,11 +236,7 @@ describe('CVPage', () => {
   ])('marks up and renders $section', async ({ call, children }) => {
     await setup();
 
-    expect(ReactMarkdown).toHaveBeenNthCalledWith(
-      call,
-      { children },
-      undefined,
-    );
+    expect(Markdown).toHaveBeenNthCalledWith(call, { children }, undefined);
   });
 
   it('renders Qualification components', async () => {

@@ -6,7 +6,7 @@
   "author": "Billy Watson <hello@engaging.engineering> (https://www.engaging.engineering)",
   "type": "module",
   "scripts": {
-    "dev": "NODE_ENV=development next dev",
+    "dev": "NODE_ENV=development next dev --port ${PORT:-3000}",
     "build": "pnpm snapshot && NODE_ENV=production next build",
     "snapshot": "node --env-file-if-exists=.env.local ./src/scripts/saveSnapshot.ts",
     "schema": "node --env-file-if-exists=.env.local ./src/scripts/saveSchema.ts",
