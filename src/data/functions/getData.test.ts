@@ -1,10 +1,11 @@
+import { print } from '@0no-co/graphql.web';
 import { unstable_cache } from 'next/cache';
 import type { Mock } from 'vitest';
 
 import { revalidate } from '@/constants/common';
 import { mockHome } from '@/data/mock/home';
 import { fetchCms } from '@/queries/client';
-import { queryHome } from '@/queries/home';
+import { pageHome } from '@/queries/home';
 
 import { getData, cmsTag, errorMessage, emptyMessage } from './getData';
 
@@ -20,9 +21,9 @@ vi.mock('next/cache', () => ({
   ),
 }));
 
-const key = 'homes';
+const { key, query, variables } = pageHome;
+const mockFallback = { ...mockHome, id: 'fallback' };
 const noData = `${emptyMessage} ${key}`;
-const mockFallback = { key: 'value' };
 
 type Options = {
   response?: unknown;
@@ -36,7 +37,7 @@ const setup = async ({ response, rejection }: Options = {}) => {
       response ?? { data: { homes: [mockHome] } },
     );
 
-  return await getData(queryHome, key, mockFallback);
+  return await getData(pageHome, mockFallback);
 };
 
 describe('getData', () => {
@@ -51,13 +52,19 @@ describe('getData', () => {
     expect(result).toBe(mockHome);
   });
 
-  it('caches per key, tagged, at the same revalidate as the page', async () => {
+  it('sends the query with its variables', async () => {
+    await setup();
+
+    expect(fetchCms).toHaveBeenNthCalledWith(1, query, variables);
+  });
+
+  it('caches per key, query and variables, tagged, at the same revalidate as the page', async () => {
     await setup();
 
     expect(unstable_cache).toHaveBeenNthCalledWith(
       1,
       expect.any(Function),
-      [key, queryHome],
+      [key, print(query), JSON.stringify(variables)],
       { tags: [cmsTag], revalidate },
     );
   });

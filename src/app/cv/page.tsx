@@ -19,35 +19,30 @@ import {
 import { getStartupImages } from '@/constants/startupImages';
 import { getData } from '@/data/functions/getData';
 import { snapshotCV } from '@/data/snapshot/snapshot';
-import type { CV } from '@/data/types/cv';
-import { queryCV } from '@/queries/cv';
-import { formatExperience } from '@/utils/formatExperience';
+import { pageCV } from '@/queries/cv';
+import { formatMeta } from '@/utils/formatMeta';
 
 const pageNameLower = 'cv';
-const pageNamePlural = 'cvs';
 
 const generateMetadata = async (): Promise<Metadata> => {
-  const {
-    meta: { title, description, keywords },
-  } = await getData<CV>(queryCV, pageNamePlural, snapshotCV);
-
-  const formattedDescription = formatExperience(description);
+  const { meta } = await getData(pageCV, snapshotCV);
+  const { title, description, keywords } = formatMeta(meta);
 
   return {
     title,
-    description: formattedDescription,
+    description,
     keywords,
     ...metadata,
     openGraph: {
       ...metadata.openGraph,
       title,
-      description: formattedDescription,
+      description,
       siteName: title,
     },
     twitter: {
       ...metadata.twitter,
       title,
-      description: formattedDescription,
+      description,
     },
     appleWebApp: {
       ...appleWebApp,
@@ -68,10 +63,10 @@ const generateViewport = async (): Promise<Viewport> => ({
 });
 
 const CVPage = async () => {
-  const data = await getData<CV>(queryCV, pageNamePlural, snapshotCV);
+  const data = await getData(pageCV, snapshotCV);
 
   const {
-    meta: { title },
+    meta,
     logoDarkBackground,
     logoLightBackground,
     intro,
@@ -83,6 +78,7 @@ const CVPage = async () => {
     onlineLinks,
     references,
   } = data;
+  const { title } = formatMeta(meta);
 
   return (
     <Transition>

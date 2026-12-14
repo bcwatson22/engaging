@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@0no-co/graphql.web':
+        specifier: 1.3.4
+        version: 1.3.4(graphql@17.1.0)
       '@bcwatson22/motes':
         specifier: 0.4.1
         version: 0.4.1
@@ -17,6 +20,9 @@ importers:
       '@vercel/speed-insights':
         specifier: 2.1.1
         version: 2.1.1(next@16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      gql.tada:
+        specifier: 1.11.6
+        version: 1.11.6(graphql@17.1.0)(typescript@7.0.2)
       motion:
         specifier: 14.14.0
         version: 14.14.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -33,6 +39,9 @@ importers:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.11)
     devDependencies:
+      '@gql.tada/cli-utils':
+        specifier: 1.9.6
+        version: 1.9.6(@0no-co/graphqlsp@1.19.0(graphql@17.1.0)(typescript@7.0.2))(graphql@17.1.0)(typescript@7.0.2)
       '@heroicons/react':
         specifier: 2.2.0
         version: 2.2.0(react@19.3.1)
@@ -107,6 +116,20 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-istanbul@5.1.2)(jsdom@30.1.3)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.8.0))
 
 packages:
+
+  '@0no-co/graphql.web@1.3.4':
+    resolution: {integrity: sha512-imSwulOeDQodRy/olQmVEo2PiY6ntjkZ9eiGdw6lMYylh/tay9b7MusyJBmEnkL8GiKRKr6ltr+D42mY5bd8Bg==}
+    peerDependencies:
+      graphql: ^14.0.0 || ^15.0.0 || ^16.0.0 || ^17.0.0
+    peerDependenciesMeta:
+      graphql:
+        optional: true
+
+  '@0no-co/graphqlsp@1.19.0':
+    resolution: {integrity: sha512-O/NnwSzxUANS2uw9E5BER5SSlns9ogREhn/bIKnDshIzjqyFj+42PpUd6ZomgXLwDdDjbx7o8SueIETkbhCKNg==}
+    peerDependencies:
+      graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.1.0-0
 
   '@adobe/css-tools@4.4.3':
     resolution: {integrity: sha512-VQKMkwriZbaOgVCby1UDY/LDk5fIjhQicCvVPFqfe+69fWaPWydbWJ3wRt59/YzIwda1I81loas3oCoHxnqvdA==}
@@ -211,6 +234,26 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@gql.tada/cli-utils@1.9.6':
+    resolution: {integrity: sha512-kCtYP36vQbeMJgHtp8baoZTXUObuq6GPu+eHPoS05u2J9pmnfETEicorEQpOJxB1klqQRC+4JA/8TZVMeCA9rQ==}
+    peerDependencies:
+      '@0no-co/graphqlsp': ^1.16.0
+      '@gql.tada/svelte-support': 1.0.3
+      '@gql.tada/vue-support': 1.0.3
+      graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+    peerDependenciesMeta:
+      '@gql.tada/svelte-support':
+        optional: true
+      '@gql.tada/vue-support':
+        optional: true
+
+  '@gql.tada/internal@1.3.0':
+    resolution: {integrity: sha512-PDxUsI+EVBZlD1orBYuyQ9aDDOB0InQSskATFTfloVID4+BMTvk1HLOW/X12sOftR3rw+0XSdt3uVT7A756Jvg==}
+    peerDependencies:
+      graphql: ^15.5.0 || ^16.0.0 || ^17.0.0
+      typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
 
   '@heroicons/react@2.2.0':
     resolution: {integrity: sha512-LMcepvRaS9LYHJGsF0zzmgKCUim/X3N/DQKc4jepAXJ7l8QxJ1PmxJzqplF2Z3FE4PqBAIGyJAQ/w4B5dsqbtQ==}
@@ -1565,8 +1608,18 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
+  gql.tada@1.11.6:
+    resolution: {integrity: sha512-MEYdfHwkO7wrFwDQhV925ESNGwSuMaOYmM471AlJORGt7Zu0/ytbquVq9pbn16RpH1LUjinhYInhju2ItJQd4g==}
+    hasBin: true
+    peerDependencies:
+      typescript: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
+
+  graphql@17.1.0:
+    resolution: {integrity: sha512-JKCOa7rSQNrket/JFhuua86hljUO+IIpyUHfKxlKD6FEfbrLX8jc1FDrA0KPKI+s8OspBCF/5npYccAICHXPpQ==}
+    engines: {node: ^22.0.0 || ^24.0.0 || >=26.0.0}
 
   gzip-size@6.0.0:
     resolution: {integrity: sha512-ax7ZYomf6jqPTQ4+XCpUGyXKHk5WweS+e05MBO4/y3WJ5RkmPXNKvX+bx1behVILVwr6JSQvZAku021CHPXG3Q==}
@@ -1637,6 +1690,9 @@ packages:
     peerDependenciesMeta:
       canvas:
         optional: true
+
+  jsonc-parser@3.3.1:
+    resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
 
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
@@ -2292,6 +2348,16 @@ packages:
 
 snapshots:
 
+  '@0no-co/graphql.web@1.3.4(graphql@17.1.0)':
+    optionalDependencies:
+      graphql: 17.1.0
+
+  '@0no-co/graphqlsp@1.19.0(graphql@17.1.0)(typescript@7.0.2)':
+    dependencies:
+      '@gql.tada/internal': 1.3.0(graphql@17.1.0)(typescript@7.0.2)
+      graphql: 17.1.0
+      typescript: 7.0.2
+
   '@adobe/css-tools@4.4.3': {}
 
   '@alloc/quick-lru@5.2.0': {}
@@ -2372,6 +2438,20 @@ snapshots:
     optional: true
 
   '@exodus/bytes@1.16.0': {}
+
+  '@gql.tada/cli-utils@1.9.6(@0no-co/graphqlsp@1.19.0(graphql@17.1.0)(typescript@7.0.2))(graphql@17.1.0)(typescript@7.0.2)':
+    dependencies:
+      '@0no-co/graphqlsp': 1.19.0(graphql@17.1.0)(typescript@7.0.2)
+      '@gql.tada/internal': 1.3.0(graphql@17.1.0)(typescript@7.0.2)
+      graphql: 17.1.0
+      typescript: 7.0.2
+
+  '@gql.tada/internal@1.3.0(graphql@17.1.0)(typescript@7.0.2)':
+    dependencies:
+      '@0no-co/graphql.web': 1.3.4(graphql@17.1.0)
+      graphql: 17.1.0
+      jsonc-parser: 3.3.1
+      typescript: 7.0.2
 
   '@heroicons/react@2.2.0(react@19.3.1)':
     dependencies:
@@ -3244,7 +3324,21 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
+  gql.tada@1.11.6(graphql@17.1.0)(typescript@7.0.2):
+    dependencies:
+      '@0no-co/graphql.web': 1.3.4(graphql@17.1.0)
+      '@0no-co/graphqlsp': 1.19.0(graphql@17.1.0)(typescript@7.0.2)
+      '@gql.tada/cli-utils': 1.9.6(@0no-co/graphqlsp@1.19.0(graphql@17.1.0)(typescript@7.0.2))(graphql@17.1.0)(typescript@7.0.2)
+      '@gql.tada/internal': 1.3.0(graphql@17.1.0)(typescript@7.0.2)
+      typescript: 7.0.2
+    transitivePeerDependencies:
+      - '@gql.tada/svelte-support'
+      - '@gql.tada/vue-support'
+      - graphql
+
   graceful-fs@4.2.11: {}
+
+  graphql@17.1.0: {}
 
   gzip-size@6.0.0:
     dependencies:
@@ -3335,6 +3429,8 @@ snapshots:
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
+
+  jsonc-parser@3.3.1: {}
 
   lightningcss-android-arm64@1.33.0:
     optional: true

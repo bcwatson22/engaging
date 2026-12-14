@@ -1,10 +1,8 @@
-type Address = ID & {
-  streetAddress: string;
-  locality: string;
-  region: string;
-  countryName: string;
-  postalCode: string;
-};
+import type { ResultOf } from '@/queries/graphql';
+
+import type { AddressFragment } from './Address.fragment';
+
+type Address = ResultOf<typeof AddressFragment>;
 
 type Props = {
   address: Address;

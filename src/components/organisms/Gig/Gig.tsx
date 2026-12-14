@@ -5,11 +5,11 @@ import {
   CompanySkeleton,
 } from '@/components/molecules/Company/Company';
 import { Role, RoleSkeleton } from '@/components/molecules/Role/Role';
+import type { ResultOf } from '@/queries/graphql';
 
-type Gig = ID &
-  Pick<Company, 'company' | 'city' | 'logo'> & {
-    roles: Role[];
-  };
+import type { GigFragment } from './Gig.fragment';
+
+type Gig = ResultOf<typeof GigFragment>;
 
 type Props = Scroll & Gig;
 

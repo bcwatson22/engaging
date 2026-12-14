@@ -4,6 +4,7 @@ import { Intro } from '@/components/atoms/Intro/Intro';
 import { Logo } from '@/components/atoms/Logo/Logo';
 import { SkeletonLine } from '@/components/atoms/Skeleton/Skeleton';
 import { logoDarkBackground, logoLightBackground } from '@/constants/assets';
+import type { Meta } from '@/queries/meta';
 
 import { download, Nav, pdf } from '../Nav/Nav';
 

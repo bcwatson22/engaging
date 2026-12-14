@@ -1,20 +1,17 @@
 import Image from 'next/image';
 
-import type { Link } from '@/components/atoms/Link/Link';
 import { Details } from '@/components/molecules/Details/Details';
 import { Prompt } from '@/components/molecules/Prompt/Prompt';
 import { Technology } from '@/components/molecules/Technology/Technology';
+import { mugshot as fallback } from '@/constants/assets';
 import { mugshotDimensions } from '@/constants/dimensions';
+import type { ResultOf } from '@/queries/graphql';
 
+import type { MugshotFragment } from './Mugshot.fragment';
 import { Reveal } from './Reveal';
 import { Technologies } from './Technologies';
 
-type Mugshot = ID & {
-  image: Asset;
-  heading: string;
-  description: string;
-  links?: Link[];
-};
+type Mugshot = ResultOf<typeof MugshotFragment>;
 
 type Props = {
   mugshot: Mugshot;
@@ -26,6 +23,8 @@ const { width, height } = mugshotDimensions;
 const sectionId = 'mugshot';
 const infoId = 'mugshot-info';
 
+/* The portrait can be missing in the CMS. The fallback is the same image,
+   held for the error page. */
 const Mugshot = ({
   mugshot: { heading, description, image, links },
   technologies,
@@ -34,7 +33,7 @@ const Mugshot = ({
     <Reveal labelledBy={sectionId} controls={infoId}>
       <figure className="coupon">
         <Image
-          src={image.url}
+          src={(image ?? fallback.image).url}
           alt={`Portrait of ${heading}`}
           width={width}
           height={height}
@@ -47,7 +46,7 @@ const Mugshot = ({
       <div id={infoId} className="info">
         <h2 id={sectionId}>{heading}</h2>
         <p>{description}</p>
-        {links && <Details links={links} />}
+        <Details links={links} />
         <Prompt />
       </div>
     </Reveal>

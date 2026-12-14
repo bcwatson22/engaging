@@ -18,6 +18,11 @@
     "plugins": [
       {
         "name": "next"
+      },
+      {
+        "name": "gql.tada/ts-plugin",
+        "schema": "./src/queries/schema.graphql",
+        "tadaOutputLocation": "./src/queries/graphql-env.d.ts"
       }
     ],
     "paths": {

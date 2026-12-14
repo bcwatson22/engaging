@@ -9,14 +9,9 @@ vi.mock('@/components/atoms/Link/Link', () => ({
   Link: vi.fn<typeof import('@/components/atoms/Link/Link').Link>(),
 }));
 
-const { person, role, company, link } = mockCV.references[0];
+const defaultProps: ReferenceProps = mockCV.references[0];
 
-const defaultProps: ReferenceProps = {
-  person,
-  role,
-  company,
-  link,
-};
+const { person, role, company, link } = mockCV.references[0];
 
 const setup = (props?: Partial<ReferenceProps>) =>
   render(<Reference {...defaultProps} {...props} />);
@@ -49,6 +44,24 @@ describe('Reference', () => {
 
       expect(screen.getByText(`${role}, ${company}`)).toBeInTheDocument();
     });
+
+    it.each([
+      { missing: 'role', props: { role: null }, expected: company },
+      { missing: 'company', props: { company: null }, expected: role },
+    ])(
+      'renders only what there is without a $missing',
+      ({ props, expected }) => {
+        setup(props);
+
+        expect(screen.getByText(expected).textContent).toBe(expected);
+      },
+    );
+
+    it('renders no paragraph without either', () => {
+      setup({ role: null, company: null });
+
+      expect(screen.queryByRole('paragraph')).not.toBeInTheDocument();
+    });
   });
 
   describe('link', () => {
@@ -60,6 +73,12 @@ describe('Reference', () => {
         expect.objectContaining({ link }),
         undefined,
       );
+    });
+
+    it('renders no Link component without a link', () => {
+      setup({ link: null });
+
+      expect(Link).not.toHaveBeenCalled();
     });
   });
 });

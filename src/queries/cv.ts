@@ -1,102 +1,76 @@
+import { AddressFragment } from '../components/atoms/Address/Address.fragment.ts';
+import { LinkFragment } from '../components/atoms/Link/Link.fragment.ts';
+import { LogoFragment } from '../components/atoms/Logo/Logo.fragment.ts';
+import { QualificationFragment } from '../components/molecules/Qualification/Qualification.fragment.ts';
+import { ReferenceFragment } from '../components/molecules/Reference/Reference.fragment.ts';
+import { GigFragment } from '../components/organisms/Gig/Gig.fragment.ts';
 import {
-  personalLogoDimensions,
   companyLogoDimensions,
+  personalLogoDimensions,
 } from '../constants/dimensions.ts';
-import { multiplyToString } from '../utils/multiplyToString.ts';
+import { multiply } from '../utils/multiply.ts';
+import type { Page } from './client.ts';
+import { graphql, type ResultOf, type VariablesOf } from './graphql.ts';
+import { MetaFragment } from './meta.ts';
 
-const personalLogoWidth = multiplyToString(personalLogoDimensions.width);
-const companyLogoWidth = multiplyToString(companyLogoDimensions.width);
-
-export const queryCV = `
-  query CV {
-    cvs(first: 1) {
-      id
-      meta {
+const queryCV = graphql(
+  `
+    query CV($personalWidth: Int!, $companyWidth: Int!) {
+      cvs(first: 1) {
         id
-        title
-        description
-        keywords
-      }
-      logoLightBackground {
-        id
-        url(
-          transformation: {
-            image: { resize: { width: ${personalLogoWidth}, fit: scale } }
-            document: { output: { format: webp } }
-          }
-        )
-      }
-      logoDarkBackground {
-        id
-        url(
-          transformation: {
-            image: { resize: { width: ${personalLogoWidth}, fit: scale } }
-            document: { output: { format: webp } }
-          }
-        )
-      }
-      intro
-      address {
-        id
-        streetAddress
-        locality
-        region
-        countryName
-        postalCode
-      }
-      contactLinks {
-        id
-        text
-        target
-        icon
-      }
-      gigs {
-        id
-        company
-        logo {
-          id
-          url(
-            transformation: {
-              image: { resize: { width: ${companyLogoWidth}, fit: scale } }
-              document: { output: { format: webp } }
-            }
-          )
+        meta {
+          ...Meta
         }
-        city
-        roles {
-          id
-          role
-          dates
-          capacity
-          bullets
+        ...Logo
+        intro
+        address {
+          ...Address
         }
-      }
-      skills
-      qualifications {
-        id
-        institution
-        location
-        dates
-        description
-      }
-      onlineLinks {
-        id
-        text
-        target
-        icon
-      }
-      references {
-        id
-        person
-        role
-        company
-        link {
-          id
-          text
-          target
-          icon
+        contactLinks {
+          ...Link
+        }
+        gigs {
+          ...Gig
+        }
+        skills
+        qualifications {
+          ...Qualification
+        }
+        onlineLinks {
+          ...Link
+        }
+        references {
+          ...Reference
         }
       }
     }
-  }
-`;
+  `,
+  [
+    MetaFragment,
+    LogoFragment,
+    AddressFragment,
+    LinkFragment,
+    GigFragment,
+    QualificationFragment,
+    ReferenceFragment,
+  ],
+);
+
+/* Twice the rendered size, for high-density screens. */
+const variablesCV: VariablesOf<typeof queryCV> = {
+  personalWidth: multiply(personalLogoDimensions.width),
+  companyWidth: multiply(companyLogoDimensions.width),
+};
+
+type CVResult = ResultOf<typeof queryCV>;
+
+const pageCV: Page<CVResult, VariablesOf<typeof queryCV>, 'cvs'> = {
+  key: 'cvs',
+  query: queryCV,
+  variables: variablesCV,
+};
+
+type CV = CVResult['cvs'][number];
+
+export { pageCV, queryCV };
+export type { CV };

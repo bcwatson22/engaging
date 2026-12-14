@@ -1,17 +1,19 @@
 /* oxlint-disable next/no-img-element */
 
-import type { Home } from '@/data/types/home';
+type Icon = {
+  id: string;
+  name: string;
+  url: string;
+};
 
-type Props = Home;
+type Props = {
+  title: string;
+  heading: string;
+  portrait: string;
+  icons: Icon[];
+};
 
-const OgImage = ({
-  meta: { title },
-  mugshot: {
-    image: { url },
-    heading,
-  },
-  technologies,
-}: Props) => (
+const OgImage = ({ title, heading, portrait, icons }: Props) => (
   <article
     style={{
       display: 'flex',
@@ -24,7 +26,7 @@ const OgImage = ({
     }}
   >
     <img
-      src={url}
+      src={portrait}
       alt={`Portrait of ${heading}`}
       width={360}
       height={360}
@@ -50,7 +52,7 @@ const OgImage = ({
           width: 684,
         }}
       >
-        {technologies.map(({ id, name, icon: { url } }) => (
+        {icons.map(({ id, name, url }) => (
           <li key={id}>
             <figure
               style={{

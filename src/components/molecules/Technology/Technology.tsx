@@ -1,14 +1,12 @@
 import Image from 'next/image';
 
-import type { Link } from '@/components/atoms/Link/Link';
 import { Skeleton } from '@/components/atoms/Skeleton/Skeleton';
 import { techIconDimensions } from '@/constants/dimensions';
+import type { ResultOf } from '@/queries/graphql';
 
-type Technology = ID & {
-  name: string;
-  icon: Asset;
-  link?: Link;
-};
+import type { TechnologyFragment } from './Technology.fragment';
+
+type Technology = ResultOf<typeof TechnologyFragment>;
 
 type Props = Technology;
 
@@ -28,7 +26,7 @@ const Technology = ({ id, icon, name }: Props) => {
   return (
     <div key={id} className="technology">
       <figure className="logo">
-        {icon?.url && (
+        {icon && (
           <Image
             className={name === 'Next' ? 'white' : ''}
             src={icon.url}

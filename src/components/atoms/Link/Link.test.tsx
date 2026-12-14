@@ -54,6 +54,30 @@ describe('Link', () => {
       );
     });
 
+    it(`adds 'icon' class`, () => {
+      setup();
+
+      expect(screen.getByRole('link')).toHaveClass('icon');
+    });
+
+    describe('without an icon', () => {
+      const props = { link: { ...mockLink!, icon: null } };
+
+      it(`doesn't render an Icon component`, () => {
+        setup(props);
+
+        expect(Icon).not.toHaveBeenCalled();
+      });
+
+      it(`doesn't add 'icon' class`, () => {
+        setup(props);
+
+        expect(screen.getByRole('link', { name: text })).not.toHaveClass(
+          'icon',
+        );
+      });
+    });
+
     describe('target', () => {
       it('is used for the href value', () => {
         setup();

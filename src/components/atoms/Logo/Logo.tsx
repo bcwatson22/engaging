@@ -1,18 +1,27 @@
 import { getImageProps, type ImageProps } from 'next/image';
 
+import {
+  logoDarkBackground as fallbackDark,
+  logoLightBackground as fallbackLight,
+} from '@/constants/assets';
 import { personalLogoDimensions } from '@/constants/dimensions';
+import type { ResultOf } from '@/queries/graphql';
 
-type Logo = {
-  logoLightBackground: Asset;
-  logoDarkBackground: Asset;
-};
+import type { LogoFragment } from './Logo.fragment';
+
+type Logo = ResultOf<typeof LogoFragment>;
 
 const { width, height } = personalLogoDimensions;
 const alt = 'Billy Watson logo';
 
+/* Either logo can be missing in the CMS. The fallbacks are the same images,
+   held for the header's loading skeleton. */
 const Logo = ({ logoDarkBackground, logoLightBackground }: Logo) => {
+  const { url: darkUrl } = logoDarkBackground ?? fallbackDark;
+  const { url: lightUrl } = logoLightBackground ?? fallbackLight;
+
   const commonImageProps: ImageProps = {
-    src: logoLightBackground?.url,
+    src: lightUrl,
     alt,
     width,
     height,
@@ -20,10 +29,10 @@ const Logo = ({ logoDarkBackground, logoLightBackground }: Logo) => {
   };
   const {
     props: { srcSet: dark },
-  } = getImageProps({ ...commonImageProps, src: logoDarkBackground?.url });
+  } = getImageProps({ ...commonImageProps, src: darkUrl });
   const {
     props: { srcSet: light, ...imageProps },
-  } = getImageProps({ ...commonImageProps, src: logoLightBackground?.url });
+  } = getImageProps(commonImageProps);
 
   return (
     <>
@@ -44,7 +53,7 @@ const Logo = ({ logoDarkBackground, logoLightBackground }: Logo) => {
       </picture>
       <figure
         className="print-logo"
-        style={{ backgroundImage: `url(${logoLightBackground?.url})` }}
+        style={{ backgroundImage: `url(${lightUrl})` }}
       >
         <figcaption>{alt}</figcaption>
       </figure>

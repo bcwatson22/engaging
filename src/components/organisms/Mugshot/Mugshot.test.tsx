@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { Details } from '@/components/molecules/Details/Details';
 import { Technology } from '@/components/molecules/Technology/Technology';
 import { Box } from '@/components/organisms/Ask/Box';
+import { mugshot as fallback } from '@/constants/assets';
 import { mockHome } from '@/data/mock/home';
 
 import { Mugshot, type MugshotProps } from './Mugshot';
@@ -89,6 +90,17 @@ describe('Mugshot', () => {
         ).toHaveAttribute(
           'src',
           expect.stringContaining(encodeURIComponent(image.url)),
+        );
+      });
+
+      it('falls back to the held portrait when the CMS has none', () => {
+        setup({ mugshot: { ...mugshot, image: null } });
+
+        expect(
+          screen.getByRole('img', { name: `Portrait of ${heading}` }),
+        ).toHaveAttribute(
+          'src',
+          expect.stringContaining(encodeURIComponent(fallback.image.url)),
         );
       });
     });

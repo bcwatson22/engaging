@@ -7,8 +7,7 @@ import { dialogId } from '@/constants/ask';
 import { getStartupImages } from '@/constants/startupImages';
 import { getData } from '@/data/functions/getData';
 import { mockHome } from '@/data/mock/home';
-import type { Home } from '@/data/types/home';
-import { queryHome } from '@/queries/home';
+import { pageHome, type Home } from '@/queries/home';
 
 import HomePage, { generateMetadata } from './page';
 
@@ -64,8 +63,7 @@ describe('HomePage', () => {
 
     expect(getData).toHaveBeenNthCalledWith(
       1,
-      queryHome,
-      'homes',
+      pageHome,
       expect.objectContaining({
         technologies: expect.any(Array),
       }),

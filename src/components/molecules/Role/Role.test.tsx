@@ -25,11 +25,8 @@ const { company } = mockCV.gigs[0];
 const { role, dates, capacity, bullets } = mockCV.gigs[0].roles[0];
 
 const defaultProps: RoleProps = {
+  ...mockCV.gigs[0].roles[0],
   company,
-  role,
-  dates,
-  capacity,
-  bullets,
   index: 0,
   total: 1,
 };
