@@ -14,10 +14,14 @@ const home: Link = {
   icon: 'Home',
 };
 
+/* Saves the PDF in place, so the CV keeps its scroll position. /cv/download
+   still downloads it for anyone who has that address, but going through it
+   from here meant a page change each way, back to the top of the CV. */
 const download: Link = {
-  target: '/cv/download',
+  target: '/billy-watson-cv.pdf',
   text: 'Download',
   icon: 'Download',
+  download: true,
 };
 
 const pdf: Link = {

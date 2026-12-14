@@ -85,7 +85,7 @@ describe('Nav', () => {
 
     expect(screen.getByRole('link', { name: /download/i })).toHaveAttribute(
       'href',
-      '/cv/download',
+      '/billy-watson-cv.pdf',
     );
   });
 

@@ -18,10 +18,11 @@ type CmsLink = ResultOf<typeof LinkFragment>;
 /* The site's own links (navigation, the contact fallback) share this shape
    without coming from the CMS, so they need no id and can use any of the
    site's icons. A CMS link's icon is optional, and one without renders as
-   text alone, without the padding the icon sits in. */
+   text alone, without the padding the icon sits in. A download link saves
+   its file where it is, rather than opening it or leaving the page. */
 type Link = Omit<CmsLink, 'id' | 'icon'> &
   Partial<Pick<CmsLink, 'id'>> &
-  Pick<Inner, 'icon' | 'newTab'>;
+  Pick<Inner, 'icon' | 'newTab'> & { download?: boolean };
 
 type Props = {
   link: Link;
@@ -60,7 +61,7 @@ const Link = ({
   prefetch,
   transitionTypes,
 }: Props) => {
-  const { target, text, icon, newTab = false } = link;
+  const { target, text, icon, newTab = false, download = false } = link;
 
   const isLocal = target === '/';
   const isInternal = target.startsWith('/') && !/\.[a-z0-9]+$/i.test(target);
@@ -80,6 +81,7 @@ const Link = ({
     'data-url': displayUrl,
     'aria-current': current ? 'page' : undefined,
     ...(newTab && { target: '_blank', rel: 'noopener noreferrer' }),
+    ...(download && { download: true }),
   };
 
   const innerProps: Inner = {

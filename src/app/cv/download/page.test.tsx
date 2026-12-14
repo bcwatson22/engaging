@@ -20,8 +20,8 @@ type SetupOptions = {
   useRouter: UseRouter;
 };
 
-const mockPush = vi.fn<NonNullable<UseRouter['push']>>();
-const defaultRouter: UseRouter = { push: mockPush };
+const mockReplace = vi.fn<NonNullable<UseRouter['replace']>>();
+const defaultRouter: UseRouter = { replace: mockReplace };
 
 const setup = (options?: Partial<SetupOptions>) => {
   const setupOptions: SetupOptions = {
@@ -78,10 +78,10 @@ describe('Loading', () => {
     expect(spyRemoveChild).toHaveBeenCalledTimes(1);
   });
 
-  it('takes the user back to the cv page', () => {
+  it('takes the user back to the cv page in place of this one', () => {
     setup();
 
-    expect(mockPush).toHaveBeenNthCalledWith(1, '/cv');
+    expect(mockReplace).toHaveBeenNthCalledWith(1, '/cv');
   });
 
   it('logs an error message if something went wrong', async () => {
@@ -89,9 +89,11 @@ describe('Loading', () => {
 
     setup({
       useRouter: {
-        push: vi.fn<NonNullable<UseRouter['push']>>().mockImplementation(() => {
-          throw new Error('Something went wrong');
-        }),
+        replace: vi
+          .fn<NonNullable<UseRouter['replace']>>()
+          .mockImplementation(() => {
+            throw new Error('Something went wrong');
+          }),
       },
     });
 
