@@ -77,7 +77,16 @@ describe('Header', () => {
 
       expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute(
         'href',
-        '/cv/download',
+        '/billy-watson-cv.pdf',
+      );
+    });
+
+    it('saves the download in place', () => {
+      setup();
+
+      expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute(
+        'download',
+        '',
       );
     });
 

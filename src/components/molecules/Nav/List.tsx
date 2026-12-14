@@ -46,13 +46,14 @@ const List = ({ links, expand }: Props) => {
 
   const isIdle = useIdle();
 
+  /* Keyed on the text, since the CV's PDF and Download links share a file. */
   return (
     <ul>
       {links.map((link, index) => {
         const current = index === currentIndex;
 
         const item = (
-          <li key={link.target}>
+          <li key={link.text}>
             {expand && current && (
               <ViewTransition name="nav-pill">
                 <span className="nav-pill" aria-hidden />
@@ -72,7 +73,7 @@ const List = ({ links, expand }: Props) => {
 
         return expand ? (
           <ViewTransition
-            key={link.target}
+            key={link.text}
             name={`nav-${index}`}
             default="nav-item"
           >

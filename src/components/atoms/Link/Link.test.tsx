@@ -24,6 +24,12 @@ const internal: Link = { ...mockLink!, target: '/contact' };
 
 const inNewTab: Link = { ...mockLink!, newTab: true };
 
+const toDownload: Link = {
+  ...mockLink!,
+  target: '/billy-watson-cv.pdf',
+  download: true,
+};
+
 const defaultProps: LinkProps = {
   link: mockLink,
 };
@@ -268,6 +274,26 @@ describe('Link', () => {
       setup();
 
       expect(screen.getByRole('link')).not.toHaveAttribute('target');
+    });
+  });
+
+  describe('download', () => {
+    it('saves the file in place', () => {
+      setup({ link: toDownload });
+
+      expect(screen.getByRole('link')).toHaveAttribute('download', '');
+    });
+
+    it(`doesn't render NextLink`, () => {
+      setup({ link: toDownload });
+
+      expect(NextLink).toHaveBeenCalledTimes(0);
+    });
+
+    it('opens the file by default', () => {
+      setup();
+
+      expect(screen.getByRole('link')).not.toHaveAttribute('download');
     });
   });
 

@@ -10,7 +10,7 @@ const title = 'Downloading CV | Engaging Engineering';
 
 const DownloadPage: NextPage = () => {
   /* oxlint-disable-next-line typescript/unbound-method */
-  const { push } = useRouter();
+  const { replace } = useRouter();
 
   const downloadFile = useCallback(() => {
     try {
@@ -22,11 +22,13 @@ const DownloadPage: NextPage = () => {
       link.click();
       document.body.removeChild(link);
 
-      push('/cv');
+      /* Replaced rather than pushed, so Back from the CV leaves this page out
+         instead of landing on it and downloading the PDF again. */
+      replace('/cv');
     } catch (error) {
       console.error('Error downloading file:', error);
     }
-  }, [push]);
+  }, [replace]);
 
   useEffect(() => {
     downloadFile();
