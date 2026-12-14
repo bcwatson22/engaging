@@ -6,8 +6,10 @@
        doesn't have. */
     @apply ml-0;
 
-    /* The underline is a background, and the PDF is printed without
-       backgrounds, so print draws a real one in its place. */
-    @apply print:decoration-brand-blue print:underline print:decoration-2 print:underline-offset-4;
+    /* Print draws a real underline, as the CV's other printed links do. The
+       background one has to go in print too: the base layer sets
+       `print-color-adjust: exact`, so backgrounds print and the two lines
+       stacked into one thick, doubled bar. */
+    @apply print:decoration-brand-blue print:bg-none print:underline print:decoration-2 print:underline-offset-4;
   }
 }
