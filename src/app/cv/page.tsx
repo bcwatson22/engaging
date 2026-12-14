@@ -70,6 +70,7 @@ const CVPage = async () => {
     logoDarkBackground,
     logoLightBackground,
     intro,
+    aiExperience,
     address,
     contactLinks,
     gigs,
@@ -103,7 +104,15 @@ const CVPage = async () => {
               <Section heading="Digits" isImmediate>
                 <Details address={address} links={contactLinks} />
               </Section>
-              <Section heading="Experience" margin="0px" delay={0.1}>
+              {/* Above the jobs, for readers looking for AI work, who skim
+                  the top. "Employment" says which section holds the jobs
+                  once this one sits above them. engaging-service reads
+                  both headings: see the contracts table in the system
+                  CLAUDE.md. */}
+              <Section heading="AI experience" margin="0px" delay={0.1}>
+                <ReactMarkdown>{aiExperience}</ReactMarkdown>
+              </Section>
+              <Section heading="Employment" margin="0px">
                 {gigs?.map((gig, index) => (
                   <Gig
                     key={gig.id}

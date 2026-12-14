@@ -43,7 +43,13 @@
 @utility sections {
   @apply mt-12 grid grid-cols-1 items-start gap-x-12 gap-y-8;
   @apply md:grid-cols-[minmax(min-content,9.75rem)_minmax(1rem,1fr)] md:gap-y-16 lg:mt-24 lg:gap-24 xl:gap-x-36;
-  @apply print:mt-8 print:grid-cols-[minmax(min-content,9.75rem)_minmax(1rem,1fr)] print:gap-x-8 print:gap-y-6;
+  /* 16px between sections in print, from the gap alone: each section's own
+     margin is off in print (see Section.css). That, with the qualifications
+     closer together, keeps the PDF to three pages with the AI experience
+     section in, companies 28px apart, and a company's header and a role's
+     title staying with what follows them rather than splitting across a
+     page. There is little to spare: a longer CV runs onto a fourth. */
+  @apply print:mt-8 print:grid-cols-[minmax(min-content,9.75rem)_minmax(1rem,1fr)] print:gap-x-8 print:gap-y-4;
 
   & + p {
     @apply mt-4 justify-end;

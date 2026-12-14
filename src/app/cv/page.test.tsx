@@ -94,6 +94,7 @@ const {
   logoDarkBackground,
   logoLightBackground,
   intro,
+  aiExperience,
   address,
   contactLinks,
   gigs,
@@ -182,7 +183,8 @@ describe('CVPage', () => {
 
     const sections = [
       'Digits',
-      'Experience',
+      'AI experience',
+      'Employment',
       'Skills',
       'Qualifications',
       'Profile',
@@ -228,12 +230,15 @@ describe('CVPage', () => {
       );
   });
 
-  it('marks up and renders skills', async () => {
+  it.each([
+    { section: 'AI experience', call: 1, children: aiExperience },
+    { section: 'skills', call: 2, children: skills },
+  ])('marks up and renders $section', async ({ call, children }) => {
     await setup();
 
     expect(ReactMarkdown).toHaveBeenNthCalledWith(
-      1,
-      { children: skills },
+      call,
+      { children },
       undefined,
     );
   });

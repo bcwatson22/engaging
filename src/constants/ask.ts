@@ -10,7 +10,7 @@ import type { Icon } from '@/components/atoms/Icon/Icon';
 const examples = [
   'How big are the teams Billy has led?',
   'What did Billy do at Pets at Home?',
-  'How does Billy put guardrails on AI coding agents?',
+  'What AI experience does Billy have?',
   `What's Billy's main tech stack?`,
   `How does this site's CV PDF get rendered?`,
 ] as const;

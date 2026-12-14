@@ -1,11 +1,22 @@
 @utility section {
+  /* No margin of its own in print, where the grid's gap alone spaces the
+     sections (see the sections utility in cv.css). */
   &:not(:last-of-type) {
     @apply mb-8;
-    @apply print:mb-3;
+    @apply print:mb-0;
   }
 
   @apply md:mt-1 md:mb-0;
   @apply print:mb-0;
+
+  /* The first gig is pulled up so its company name lines up with the
+     section's heading (see Gig.css), which takes that much out of the gap
+     above it. Whichever section comes before the gigs gets it back on top
+     of its usual margin, so the first logo doesn't crowd the text above. In
+     print it gets enough to match the gap between companies (Gig.css). */
+  &:has(+ div + .section > .gig:first-child) {
+    @apply md:mb-16 print:mb-7;
+  }
 
   & h3:first-child {
     @apply print:pt-0.5;

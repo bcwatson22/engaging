@@ -11,6 +11,11 @@
   @apply md:-ml-12 lg:gap-6;
   @apply motion-off:transform-none! motion-off:opacity-100! print:relative print:top-0 print:mt-0 print:-ml-8 print:transform-none! print:bg-transparent print:pt-0 print:opacity-100!;
 
+  /* In the PDF, a page break through the header cut the logo in half, and
+     one straight after it left the company stranded at the foot of a page
+     with its roles on the next. */
+  @apply print:break-inside-avoid print:break-after-avoid;
+
   &:before {
     content: '';
     @apply bg-brand-light shadow-brand-light absolute top-0 -left-2 block h-[calc(100%+0.5rem)] w-[calc(100%+1rem)] shadow-[0_3px_5px_3px];
