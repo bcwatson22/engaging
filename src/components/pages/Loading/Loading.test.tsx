@@ -1,11 +1,26 @@
 import { cleanup, render, screen } from '@testing-library/react';
 
+import { SkeletonCopy } from '@/components/atoms/Skeleton/Skeleton';
 import { DetailsSkeleton } from '@/components/molecules/Details/Details';
 import { HeaderSkeleton } from '@/components/molecules/Header/Header';
 import { GigSkeleton } from '@/components/organisms/Gig/Gig';
 import { Section } from '@/components/organisms/Section/Section';
 
 import { Loading } from './Loading';
+
+vi.mock(
+  import('@/components/atoms/Skeleton/Skeleton'),
+  async (importOriginal: Function) => {
+    const actual = await importOriginal();
+    return {
+      ...actual,
+      SkeletonCopy:
+        vi.fn<
+          typeof import('@/components/atoms/Skeleton/Skeleton').SkeletonCopy
+        >(),
+    };
+  },
+);
 
 vi.mock(
   import('@/components/molecules/Details/Details'),
@@ -82,7 +97,7 @@ describe('Loading', () => {
   it('renders sections', () => {
     setup();
 
-    const sections = ['Digits', 'Employment'];
+    const sections = ['Digits', 'AI experience', 'Employment'];
 
     for (const [index, value] of sections.entries())
       expect(Section).toHaveBeenNthCalledWith(
@@ -90,6 +105,19 @@ describe('Loading', () => {
         expect.objectContaining({ heading: value }),
         undefined,
       );
+  });
+
+  it('renders a SkeletonCopy component for the AI experience', () => {
+    setup();
+
+    expect(SkeletonCopy).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        className: 'gap-4',
+        paragraphs: [expect.any(Array), expect.any(Array)],
+      }),
+      undefined,
+    );
   });
 
   it('renders a DetailsSkeleton component', () => {

@@ -119,7 +119,7 @@ describe('HeaderSkeleton', () => {
   it('renders a skeleton state', () => {
     const { container } = render(<HeaderSkeleton />);
 
-    const numOfPulses = 9;
+    const numOfPulses = 11;
 
     expect(
       container.querySelectorAll('.skeleton[aria-hidden="true"]'),

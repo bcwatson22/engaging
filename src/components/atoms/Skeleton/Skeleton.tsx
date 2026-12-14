@@ -41,8 +41,41 @@ const SkeletonParagraph = ({
   </div>
 );
 
+type Copy = Pick<Props, 'className' | 'size'> & {
+  /* Each paragraph's lines, as the classes that say at which viewport widths
+     a line shows, or '' for one that always does. */
+  paragraphs: string[][];
+};
+
+const copyWidths = ['w-11/12', 'w-full', 'w-[95%]'];
+
+/* Stands in for CMS copy line for line, so the page doesn't jump when the
+   copy arrives. The line heights are the copy's own (20px small, 24px base),
+   and which lines show at which widths is measured from the copy itself, so
+   rewriting it changes them. */
+const SkeletonCopy = ({ paragraphs, size = 'base', className }: Copy) => (
+  <div className={`flex flex-col${className ? ' ' + className : ''}`}>
+    {paragraphs.map((lines, paragraph) => (
+      <div key={paragraph}>
+        {lines.map((visibility, line) => (
+          <div
+            key={line}
+            className={`${size === 'small' ? 'h-5' : 'h-6'} items-center ${visibility || 'flex'}`}
+          >
+            <SkeletonLine
+              size={size}
+              className={copyWidths[line % copyWidths.length]}
+            />
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
 export {
   Skeleton,
+  SkeletonCopy,
   SkeletonHeading,
   SkeletonLine,
   SkeletonParagraph,
