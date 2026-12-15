@@ -18,6 +18,12 @@
     transition: background-size 0.125s ease-out;
     @apply motion-off:transition-none;
 
+    /* The underline sits at the bottom of the padding box, so a pixel of
+       padding lowers it a pixel without moving the line. Print only: at the
+       PDF's 12px it sat tight under the descenders, and nearer the address
+       links' real underline, which is 4px below the text. */
+    @apply print:pb-px;
+
     @media (prefers-color-scheme: dark) {
       background-image:
         linear-gradient(var(--brand-yellow), var(--brand-yellow)),
