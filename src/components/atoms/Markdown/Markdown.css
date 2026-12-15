@@ -5,11 +5,10 @@
     /* The atom spaces its text from an icon, which a link mid-sentence
        doesn't have. */
     @apply ml-0;
-
-    /* Print draws a real underline, as the CV's other printed links do. The
-       background one has to go in print too: the base layer sets
-       `print-color-adjust: exact`, so backgrounds print and the two lines
-       stacked into one thick, doubled bar. */
-    @apply print:decoration-brand-blue print:bg-none print:underline print:decoration-2 print:underline-offset-4;
   }
+
+  /* Print keeps the screen's background underline: the base layer sets
+     `print-color-adjust: exact`, so it prints, at the same height as the
+     phone and email links' just above. A real underline as well stacked the
+     two into a doubled bar, and one in its place sat 2px lower than theirs. */
 }
