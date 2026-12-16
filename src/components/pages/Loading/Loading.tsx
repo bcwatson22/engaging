@@ -28,14 +28,14 @@ const aiExperienceLines: string[][] = [
   ],
   [
     ...Array(4).fill(''),
-    'hidden max-[981px]:flex min-[1024px]:max-[1093px]:flex',
-    'hidden max-[602px]:flex min-[640px]:max-[642px]:flex min-[768px]:max-[846px]:flex',
-    'hidden max-[507px]:flex',
-    'hidden max-[449px]:flex',
-    'hidden max-[400px]:flex',
-    'hidden max-[373px]:flex',
-    'hidden max-[346px]:flex',
-    'hidden max-[326px]:flex',
+    'hidden max-[1012px]:flex min-[1024px]:max-[1124px]:flex min-[1280px]:flex',
+    'hidden max-[639px]:flex min-[640px]:max-[679px]:flex min-[768px]:max-[883px]:flex',
+    'hidden max-[551px]:flex min-[768px]:max-[795px]:flex',
+    'hidden max-[484px]:flex',
+    'hidden max-[424px]:flex',
+    'hidden max-[387px]:flex',
+    'hidden max-[359px]:flex',
+    'hidden max-[333px]:flex',
   ],
 ];
 
