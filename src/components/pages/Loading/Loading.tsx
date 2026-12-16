@@ -15,9 +15,9 @@ import { Section } from '@/components/organisms/Section/Section';
 const aiExperienceLines: string[][] = [
   [
     ...Array(5).fill(''),
-    'hidden max-[983px]:flex min-[1024px]:max-[1095px]:flex',
-    'hidden max-[629px]:flex min-[640px]:max-[669px]:flex min-[768px]:max-[873px]:flex',
-    'hidden max-[555px]:flex min-[768px]:max-[799px]:flex',
+    'hidden max-[999px]:flex min-[1024px]:max-[1095px]:flex',
+    'hidden max-[629px]:flex min-[640px]:max-[669px]:flex min-[768px]:max-[889px]:flex',
+    'hidden max-[555px]:flex min-[768px]:max-[815px]:flex',
     'hidden max-[496px]:flex',
     'hidden max-[455px]:flex',
     'hidden max-[413px]:flex',
@@ -28,14 +28,15 @@ const aiExperienceLines: string[][] = [
   ],
   [
     ...Array(4).fill(''),
-    'hidden max-[1012px]:flex min-[1024px]:max-[1124px]:flex min-[1280px]:flex',
-    'hidden max-[639px]:flex min-[640px]:max-[679px]:flex min-[768px]:max-[883px]:flex',
-    'hidden max-[551px]:flex min-[768px]:max-[795px]:flex',
-    'hidden max-[484px]:flex',
-    'hidden max-[424px]:flex',
-    'hidden max-[387px]:flex',
-    'hidden max-[359px]:flex',
-    'hidden max-[333px]:flex',
+    'hidden max-[1140px]:flex min-[1280px]:flex',
+    'hidden max-[639px]:flex min-[640px]:max-[679px]:flex min-[768px]:max-[899px]:flex',
+    'hidden max-[558px]:flex min-[768px]:max-[818px]:flex',
+    'hidden max-[487px]:flex',
+    'hidden max-[426px]:flex',
+    'hidden max-[396px]:flex',
+    'hidden max-[367px]:flex',
+    'hidden max-[346px]:flex',
+    'hidden max-[326px]:flex',
   ],
 ];
 
