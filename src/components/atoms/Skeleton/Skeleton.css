@@ -3,28 +3,31 @@
   @apply dark:bg-zinc-700;
 }
 
+/* Text and heading bars take the buttons' 4px radius, so they sit with the
+   site's rounded shapes. It stays off the base skeleton, whose logo and icon
+   placeholders are fully round. */
 @utility skeleton-line-base {
-  @apply my-0.5 h-4;
+  @apply my-0.5 h-4 rounded-sm;
 }
 
 @utility skeleton-line-small {
-  @apply my-px h-3;
+  @apply my-px h-3 rounded-sm;
 }
 
 @utility h1 {
-  @apply my-[3px] h-7.5;
+  @apply my-[3px] h-7.5 rounded-sm;
 }
 
 @utility h2 {
-  @apply my-1.5 h-6;
+  @apply my-1.5 h-6 rounded-sm;
 }
 
 @utility h3 {
-  @apply my-1.5 h-5;
+  @apply my-1.5 h-5 rounded-sm;
 }
 
 @utility h4 {
-  @apply my-1.5 h-5;
+  @apply my-1.5 h-5 rounded-sm;
 }
 
 @utility skeleton-paragraph {
