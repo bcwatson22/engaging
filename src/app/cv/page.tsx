@@ -108,8 +108,16 @@ const CVPage = async () => {
                   the top. "Employment" says which section holds the jobs
                   once this one sits above them. engaging-service reads
                   both headings: see the contracts table in the system
-                  CLAUDE.md. */}
-              <Section heading="AI experience" margin="0px" delay={0.1}>
+                  CLAUDE.md. Its paragraphs are long enough to end on a
+                  lone word, which in the PDF left "box." on a line of its
+                  own; `text-pretty` balances their last lines, as the
+                  intro's. */}
+              <Section
+                heading="AI experience"
+                margin="0px"
+                delay={0.1}
+                className="text-pretty"
+              >
                 <Markdown>{aiExperience}</Markdown>
               </Section>
               <Section heading="Employment" margin="0px">

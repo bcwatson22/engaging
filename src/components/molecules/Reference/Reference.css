@@ -1,4 +1,12 @@
 @utility reference {
+  /* The qualifications' 8px between entries looked tighter here in print:
+     each reference ends on its address, whose printed underline sits 4px
+     below the text. 12px evens them up and keeps the PDF to three pages,
+     with only a few pixels to spare. */
+  &:not(:last-of-type) {
+    @apply print:mb-3;
+  }
+
   &:last-of-type {
     @apply print:mb-2;
   }
