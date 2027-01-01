@@ -11,7 +11,7 @@ To get it running locally, run `pnpm i` (if you don't have the [pnpm](https://pn
 
 ## Performance
 
-[PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.engaging.engineering), 3 December 2026, Lighthouse 13.6.0:
+[PageSpeed Insights](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.engaging.engineering), 1 January 2027, Lighthouse 13.9.0:
 
 | Page                                               | Performance | Accessibility | Best Practices | SEO |
 | -------------------------------------------------- | ----------- | ------------- | -------------- | --- |
@@ -22,14 +22,13 @@ To get it running locally, run `pnpm i` (if you don't have the [pnpm](https://pn
 
 Mobile is the number worth quoting: it is an emulated Moto G Power on throttled
 4G, the harder of the two tests. Largest Contentful Paint is still the only
-metric not at full marks there - 1.5s on Home, 1.7s on the CV - with everything
-else passing comfortably (CLS 0 on both, Total Blocking Time around 40ms on
-Home and 30ms on the CV).
+metric not at full marks there - 1.1s on Home, 1.1s on the CV - with everything
+else passing comfortably (CLS 0 on both, Total Blocking Time 14ms on Home and
+2.5ms on the CV).
 
-Home mobile's performance score and LCP are confirmed changes this round, now
-100 and 1.5s, while CV mobile's move to a 100 performance score and the Total
-Blocking Time swings on both pages moved no further than their own runs
-varied, so none of those are claimed as changes.
+CV mobile's LCP, now 1.1s, and the Total Blocking Time drops on both pages are
+confirmed changes this round, while Home mobile's LCP move to 1.1s is not
+claimed, having moved no further than its own runs varied.
 
 Each figure is the median of three runs, taken after one discarded warm-up run
 per page. A single run moves by a point or two either way, which is wide enough
